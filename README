@@ -1,0 +1,6 @@
+Label Designer
+==============
+
+This module adds a label designer for Tryton based on positioned elements.
+Each label can be previewed as HTML and exported as generated PyDominate code
+plus CSS.

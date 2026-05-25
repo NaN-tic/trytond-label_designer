@@ -1,0 +1,12 @@
+<tree editable="1">
+    <field name="sequence"/>
+    <field name="name"/>
+    <field name="type"/>
+    <field name="x"/>
+    <field name="y"/>
+    <field name="width"/>
+    <field name="height"/>
+    <field name="barcode_name"/>
+    <field name="barcode_text_distance"/>
+    <field name="value_template"/>
+</tree>

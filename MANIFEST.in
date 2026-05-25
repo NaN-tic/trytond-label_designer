@@ -1,0 +1,8 @@
+include README
+include tryton.cfg
+include custom.js
+include custom.css
+recursive-include view *.xml
+recursive-include report *.html
+recursive-include locale *.po
+recursive-include tests *.py

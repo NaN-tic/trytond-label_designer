@@ -1,0 +1,10 @@
+<tree>
+    <field name="code"/>
+    <field name="name"/>
+    <field name="source_model"/>
+    <field name="action_report"/>
+    <field name="width"/>
+    <field name="height"/>
+    <field name="unit"/>
+    <field name="grid_size"/>
+</tree>

@@ -1,0 +1,40 @@
+<form col="6">
+    <label name="name"/>
+    <field name="name"/>
+    <label name="code"/>
+    <field name="code"/>
+    <label name="source_model"/>
+    <field name="source_model"/>
+    <label name="action_report"/>
+    <field name="action_report"/>
+    <label name="width"/>
+    <field name="width"/>
+    <label name="height"/>
+    <field name="height"/>
+    <label name="unit"/>
+    <field name="unit"/>
+    <label name="grid_size"/>
+    <field name="grid_size"/>
+    <label name="background_color"/>
+    <field name="background_color"/>
+    <notebook colspan="6">
+        <page string="Design" id="design">
+            <group col="4" colspan="4" id="design_actions">
+                <label name="preview_record"/>
+                <field name="preview_record"/>
+                <button name="print_pdf" icon="tryton-print"/>
+            </group>
+            <newline/>
+            <field name="designer_data" colspan="4" height="520"
+                widget="text"/>
+        </page>
+        <page string="Elements" id="elements_page">
+            <field name="elements" colspan="4" height="220"
+                view_ids="label_designer.label_template_element_view_list,label_designer.label_template_element_view_form"/>
+        </page>
+        <page string="Notes" id="notes_page">
+            <label name="notes"/>
+            <field name="notes" colspan="5"/>
+        </page>
+    </notebook>
+</form>

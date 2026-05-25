@@ -1,0 +1,351 @@
+/* label_designer custom css version: 2026-05-22-gs1-barcode-fill */
+
+.form-label-designer {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #faf8f2, #f1ede2);
+    padding: 10px;
+}
+
+.form-label-designer.readonly {
+    opacity: 0.85;
+}
+
+.label-designer-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.label-designer-layout {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.label-designer-canvas-wrap {
+    flex: 0 0 auto;
+    width: min(720px, calc(100% - 272px));
+    min-width: 320px;
+    max-width: calc(100% - 272px);
+    overflow: auto;
+    resize: horizontal;
+    padding: 12px;
+    border-radius: 4px;
+    background: #e7e0d0;
+}
+
+.label-designer-canvas {
+    position: relative;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.14);
+    outline: none;
+}
+
+.label-designer-guide {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.label-designer-guide.guide-x {
+    width: 1px;
+    background: rgba(47, 111, 237, 0.9);
+    box-shadow: 0 0 0 1px rgba(47, 111, 237, 0.15);
+}
+
+.label-designer-guide.guide-y {
+    height: 1px;
+    background: rgba(47, 111, 237, 0.9);
+    box-shadow: 0 0 0 1px rgba(47, 111, 237, 0.15);
+}
+
+.label-designer-item {
+    position: absolute;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    overflow: hidden;
+    cursor: move;
+    border-style: solid;
+    box-sizing: border-box;
+    padding: 2px 4px;
+    background: rgba(255, 255, 255, 0.75);
+    user-select: none;
+}
+
+.label-designer-item.selected {
+    box-shadow: 0 0 0 2px #2f6fed;
+    z-index: 4;
+    overflow: visible;
+}
+
+.label-designer-item.type-line {
+    padding: 0;
+    background: transparent;
+}
+
+.label-designer-handle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1px solid #2f6fed;
+    padding: 0;
+    z-index: 5;
+}
+
+.label-designer-handle.handle-nw { left: -6px; top: -6px; cursor: nwse-resize; }
+.label-designer-handle.handle-n { left: calc(50% - 5px); top: -6px; cursor: ns-resize; }
+.label-designer-handle.handle-ne { right: -6px; top: -6px; cursor: nesw-resize; }
+.label-designer-handle.handle-e { right: -6px; top: calc(50% - 5px); cursor: ew-resize; }
+.label-designer-handle.handle-se { right: -6px; bottom: -6px; cursor: nwse-resize; }
+.label-designer-handle.handle-s { left: calc(50% - 5px); bottom: -6px; cursor: ns-resize; }
+.label-designer-handle.handle-sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
+.label-designer-handle.handle-w { left: -6px; top: calc(50% - 5px); cursor: ew-resize; }
+
+.label-designer-handle.handle-font {
+    right: 8px;
+    top: -18px;
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    background: #1b4ab6;
+    border-color: #12327e;
+    cursor: ns-resize;
+}
+
+.label-designer-line {
+    width: 100%;
+    border-top: 2px solid #111;
+}
+
+.label-designer-markdown {
+    width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1;
+}
+
+.label-designer-markdown > * {
+    margin: 0;
+}
+
+.label-designer-markdown p + p {
+    margin-top: 0.3em;
+}
+
+.label-designer-placeholder {
+    width: 100%;
+    text-align: center;
+    font-size: inherit;
+    letter-spacing: 0.04em;
+}
+
+.barcode-placeholder {
+    position: relative;
+    display: block;
+    height: 100%;
+    padding: 0;
+    box-sizing: border-box;
+    color: #111;
+}
+
+.barcode-placeholder-bars {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 72%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.barcode-placeholder-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    line-height: 0;
+    object-fit: fill;
+    object-position: center bottom;
+    display: block;
+    background: #fff;
+}
+
+.barcode-placeholder.native-text {
+    padding: 0;
+}
+
+.barcode-placeholder.native-text .barcode-placeholder-bars {
+    height: 100%;
+    min-height: 0;
+    border: 0;
+    background: transparent;
+}
+
+.barcode-placeholder.native-text .barcode-placeholder-image {
+    inset: 0 0 8% 0;
+    object-fit: contain;
+    object-position: center top;
+}
+
+.barcode-placeholder-value {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 72%;
+    height: 28%;
+    font-size: 0.34em;
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.label-designer-qrcode-image {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    display: block;
+    background: #fff;
+}
+
+.label-designer-inspector {
+    flex: 1 1 340px;
+    width: auto;
+    min-width: 260px;
+    overflow: auto;
+    padding: 12px 14px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #fffdf8, #fbf7ee);
+    border: 1px solid #ddd6c7;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.label-designer-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(221, 214, 199, 0.65);
+}
+
+.label-designer-field-label {
+    flex: 0 0 112px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #6f6553;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.label-designer-field > .form-control,
+.label-designer-field > select.form-control,
+.label-designer-field > input.form-control {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.label-designer-inspector .form-control.input-sm {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    min-height: 30px;
+    width: 100%;
+    border-color: #d9d1c0;
+    background: #fff;
+    box-shadow: none;
+}
+
+.label-designer-inspector textarea.form-control.input-sm {
+    min-height: 56px;
+    resize: vertical;
+    align-self: start;
+    line-height: 1.35;
+}
+
+.label-designer-inspector textarea.label-designer-value-template {
+    min-height: 152px;
+    width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+}
+
+.label-designer-field > input[type="checkbox"] {
+    margin: 0;
+    transform: scale(1.1);
+}
+
+.label-designer-field.is-multiline {
+    display: block;
+    margin-top: 12px;
+    padding-top: 4px;
+}
+
+.label-designer-field.is-multiline > .label-designer-field-label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+    color: #544a3a;
+}
+
+.label-designer-field.is-multiline > .form-control,
+.label-designer-field.is-multiline > select.form-control,
+.label-designer-field.is-multiline > input.form-control,
+.label-designer-field.is-multiline > textarea.form-control {
+    display: block;
+    width: 100%;
+}
+
+.label-designer-help {
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: #f6f1e6;
+    border: 1px solid #dfd3bb;
+    color: #685d49;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.label-designer-help strong {
+    color: #4f4332;
+}
+
+.label-designer-help code {
+    font-size: 11px;
+    background: rgba(255, 255, 255, 0.75);
+    color: #3e3427;
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+
+.label-designer-field.is-toggle {
+    align-items: center;
+}
+
+.label-designer-field.is-toggle > .label-designer-field-label {
+    flex-basis: auto;
+}
+
+.label-designer-field.is-toggle > input[type="checkbox"] {
+    margin-left: 2px;
+}
+
+.label-designer-field.is-numeric > .form-control {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+@media screen and (max-width: 991px) {
+    .label-designer-layout {
+        grid-template-columns: 1fr;
+    }
+}

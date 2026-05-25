@@ -1,0 +1,286 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=utf-8\n"
+
+msgctxt "field:label.template.element,barcode_text_distance:"
+msgid "Barcode Text Distance"
+msgstr "Distancia del text del codi de barres"
+
+msgctxt "field:label.template,action_report:"
+msgid "Report"
+msgstr "Informe"
+
+msgctxt "field:label.template,background_color:"
+msgid "Background Color"
+msgstr "Color de fons"
+
+msgctxt "field:label.template,code:"
+msgid "Code"
+msgstr "Codi"
+
+msgctxt "field:label.template,designer_data:"
+msgid "Designer Data"
+msgstr "Dades del dissenyador"
+
+msgctxt "field:label.template,designer_schema:"
+msgid "Designer Schema"
+msgstr "Esquema del dissenyador"
+
+msgctxt "field:label.template,elements:"
+msgid "Elements"
+msgstr "Elements"
+
+msgctxt "field:label.template,generated_css:"
+msgid "Generated CSS"
+msgstr "CSS generat"
+
+msgctxt "field:label.template,generated_html:"
+msgid "Generated HTML"
+msgstr "HTML generat"
+
+msgctxt "field:label.template,generated_python:"
+msgid "Generated Python"
+msgstr "Python generat"
+
+msgctxt "field:label.template,grid_size:"
+msgid "Grid Size"
+msgstr "Mida de quadrícula"
+
+msgctxt "field:label.template,height:"
+msgid "Height"
+msgstr "Alt"
+
+msgctxt "field:label.template,name:"
+msgid "Name"
+msgstr "Nom"
+
+msgctxt "field:label.template,notes:"
+msgid "Notes"
+msgstr "Notes"
+
+msgctxt "field:label.template,preview:"
+msgid "Preview"
+msgstr "Vista prèvia"
+
+msgctxt "field:label.template,preview_filename:"
+msgid "Preview Filename"
+msgstr "Nom del fitxer de vista prèvia"
+
+msgctxt "field:label.template,preview_record:"
+msgid "Preview Record"
+msgstr "Registre de vista prèvia"
+
+msgctxt "field:label.template,source_model:"
+msgid "Source Model"
+msgstr "Model origen"
+
+msgctxt "field:label.template,unit:"
+msgid "Unit"
+msgstr "Unitat"
+
+msgctxt "field:label.template,width:"
+msgid "Width"
+msgstr "Ample"
+
+msgctxt "field:label.template.element,background_color:"
+msgid "Fill Color"
+msgstr "Color de farciment"
+
+msgctxt "field:label.template.element,barcode_font_size:"
+msgid "Barcode Font Size"
+msgstr "Mida de font del codi de barres"
+
+msgctxt "field:label.template.element,barcode_module_height:"
+msgid "Barcode Height"
+msgstr "Alçada del codi de barres"
+
+msgctxt "field:label.template.element,barcode_module_width:"
+msgid "Barcode Module Width"
+msgstr "Amplada del mòdul del codi de barres"
+
+msgctxt "field:label.template.element,barcode_name:"
+msgid "Barcode Type"
+msgstr "Tipus de codi de barres"
+
+msgctxt "field:label.template.element,barcode_quiet_zone:"
+msgid "Barcode Quiet Zone"
+msgstr "Zona silenciosa del codi de barres"
+
+msgctxt "field:label.template.element,border_color:"
+msgid "Border Color"
+msgstr "Color de la vora"
+
+msgctxt "field:label.template.element,border_radius:"
+msgid "Border Radius"
+msgstr "Radi de la vora"
+
+msgctxt "field:label.template.element,border_width:"
+msgid "Border Width"
+msgstr "Amplada de la vora"
+
+msgctxt "field:label.template.element,color:"
+msgid "Text Color"
+msgstr "Color del text"
+
+msgctxt "field:label.template.element,css_class:"
+msgid "CSS Class"
+msgstr "Classe CSS"
+
+msgctxt "field:label.template.element,font_size:"
+msgid "Font Size"
+msgstr "Mida de font"
+
+msgctxt "field:label.template.element,height:"
+msgid "Height"
+msgstr "Alt"
+
+msgctxt "field:label.template.element,name:"
+msgid "Name"
+msgstr "Nom"
+
+msgctxt "field:label.template.element,padding_x:"
+msgid "Padding Horizontal"
+msgstr "Farciment horitzontal"
+
+msgctxt "field:label.template.element,padding_y:"
+msgid "Padding Vertical"
+msgstr "Farciment vertical"
+
+msgctxt "field:label.template.element,qr_border:"
+msgid "QR Border"
+msgstr "Vora QR"
+
+msgctxt "field:label.template.element,qr_box_size:"
+msgid "QR Box Size"
+msgstr "Mida de caixa QR"
+
+msgctxt "field:label.template.element,qr_error_correction:"
+msgid "QR Error Correction"
+msgstr "Correcció d'errors QR"
+
+msgctxt "field:label.template.element,sample_value:"
+msgid "Sample Value"
+msgstr "Valor de mostra"
+
+msgctxt "field:label.template.element,show_border:"
+msgid "Show Border"
+msgstr "Mostra la vora"
+
+msgctxt "field:label.template.element,template:"
+msgid "Template"
+msgstr "Plantilla"
+
+msgctxt "field:label.template.element,text_align:"
+msgid "Text Align"
+msgstr "Alineació del text"
+
+msgctxt "field:label.template.element,type:"
+msgid "Type"
+msgstr "Tipus"
+
+msgctxt "field:label.template.element,value_template:"
+msgid "Display Value"
+msgstr "Valor a mostrar"
+
+msgctxt "field:label.template.element,vertical_align:"
+msgid "Vertical Align"
+msgstr "Alineació vertical"
+
+msgctxt "field:label.template.element,width:"
+msgid "Width"
+msgstr "Ample"
+
+msgctxt "field:label.template.element,x:"
+msgid "X"
+msgstr "X"
+
+msgctxt "field:label.template.element,y:"
+msgid "Y"
+msgstr "Y"
+
+msgctxt "help:label.template.element,value_template:"
+msgid "Example: {o.production.render.number}"
+msgstr "Exemple: {o.production.render.number}"
+
+msgctxt "model:ir.action.act_window,name:act_label_template"
+msgid "Label Templates"
+msgstr "Plantilles d'etiqueta"
+
+msgctxt "model:ir.action.report,name:report_label_template_pdf"
+msgid "Print Label PDF"
+msgstr "Imprimeix etiqueta PDF"
+
+msgctxt "model:ir.action.report,name:report_production_label"
+msgid "Print Label"
+msgstr "Imprimeix etiqueta"
+
+msgctxt "model:ir.model.button,string:button_label_template_print_pdf"
+msgid "Print PDF"
+msgstr "Imprimeix PDF"
+
+msgctxt "model:ir.ui.menu,name:menu_label_designer"
+msgid "Label Designer"
+msgstr "Dissenyador d'etiquetes"
+
+msgctxt "model:ir.ui.menu,name:menu_label_template"
+msgid "Label Templates"
+msgstr "Plantilles d'etiqueta"
+
+msgctxt "model:label.template,name:"
+msgid "Label Template"
+msgstr "Plantilla d'etiqueta"
+
+msgctxt "model:label.template.element,name:"
+msgid "Label Template Element"
+msgstr "Element de plantilla d'etiqueta"
+
+msgctxt "selection:label.template.element,text_align:center"
+msgid "Center"
+msgstr "Centre"
+
+msgctxt "selection:label.template.element,text_align:left"
+msgid "Left"
+msgstr "Esquerra"
+
+msgctxt "selection:label.template.element,text_align:right"
+msgid "Right"
+msgstr "Dreta"
+
+msgctxt "selection:label.template.element,type:barcode"
+msgid "Barcode"
+msgstr "Codi de barres"
+
+msgctxt "selection:label.template.element,type:line"
+msgid "Line"
+msgstr "Línia"
+
+msgctxt "selection:label.template.element,type:qrcode"
+msgid "QR Code"
+msgstr "Codi QR"
+
+msgctxt "selection:label.template.element,type:text"
+msgid "Text"
+msgstr "Text"
+
+msgctxt "selection:label.template.element,vertical_align:bottom"
+msgid "Bottom"
+msgstr "A baix"
+
+msgctxt "selection:label.template.element,vertical_align:center"
+msgid "Center"
+msgstr "Centre"
+
+msgctxt "selection:label.template.element,vertical_align:top"
+msgid "Top"
+msgstr "A dalt"
+
+msgctxt "view:label.template:"
+msgid "Design"
+msgstr "Disseny"
+
+msgctxt "view:label.template:"
+msgid "Elements"
+msgstr "Elements"
+
+msgctxt "view:label.template:"
+msgid "Notes"
+msgstr "Notes"

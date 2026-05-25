@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<tryton>
+    <data>
+        <menuitem parent="ir.menu_administration" sequence="130"
+            name="Label Designer" id="menu_label_designer"/>
+
+        <record model="ir.ui.view" id="label_template_view_list">
+            <field name="model">label.template</field>
+            <field name="type">tree</field>
+            <field name="name">label_template_list</field>
+        </record>
+        <record model="ir.ui.view" id="label_template_view_form">
+            <field name="model">label.template</field>
+            <field name="type">form</field>
+            <field name="name">label_template_form</field>
+        </record>
+
+        <record model="ir.ui.view" id="label_template_element_view_list">
+            <field name="model">label.template.element</field>
+            <field name="type">tree</field>
+            <field name="name">label_template_element_list</field>
+        </record>
+        <record model="ir.ui.view" id="label_template_element_view_form">
+            <field name="model">label.template.element</field>
+            <field name="type">form</field>
+            <field name="name">label_template_element_form</field>
+        </record>
+
+        <record model="ir.action.act_window" id="act_label_template">
+            <field name="name">Label Templates</field>
+            <field name="res_model">label.template</field>
+        </record>
+        <record model="ir.action.act_window.view" id="act_label_template_view_list">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="label_template_view_list"/>
+            <field name="act_window" ref="act_label_template"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_label_template_view_form">
+            <field name="sequence" eval="20"/>
+            <field name="view" ref="label_template_view_form"/>
+            <field name="act_window" ref="act_label_template"/>
+        </record>
+        <record model="ir.action.report" id="report_label_template_pdf">
+            <field name="name">Print Label PDF</field>
+            <field name="report_name">label.template.pdf</field>
+            <field name="report">label_designer/report/label_template_pdf.html</field>
+            <field name="extension">pdf</field>
+            <field name="template_extension">jinja</field>
+        </record>
+        <record model="ir.action.report" id="report_production_label">
+            <field name="name">Print Label</field>
+            <field name="model">production</field>
+            <field name="report_name">label.template.pdf</field>
+            <field name="report">label_designer/report/label_template_pdf.html</field>
+            <field name="extension">pdf</field>
+            <field name="template_extension">jinja</field>
+            <field name="single" eval="True"/>
+        </record>
+        <record model="ir.model.button" id="button_label_template_print_pdf">
+            <field name="name">print_pdf</field>
+            <field name="string">Print PDF</field>
+            <field name="model">label.template</field>
+        </record>
+        <menuitem parent="menu_label_designer" sequence="10"
+            action="act_label_template" id="menu_label_template"/>
+
+        <record model="ir.model.access" id="access_label_template">
+            <field name="model">label.template</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_label_template_element">
+            <field name="model">label.template.element</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+    </data>
+</tryton>
