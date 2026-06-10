@@ -93,6 +93,10 @@ def _as_template_string(value):
     return re.sub(r'\{([^{}]+)\}', r'{{ \1 }}', value)
 
 
+def _has_template_expression(value):
+    return bool(re.search(r'\{[%{]?[^{}]+[%}]?\}', str(value or '')))
+
+
 def _render_simple_brace_expressions(value_template, record=None):
     if not value_template or not record:
         return ''
@@ -209,10 +213,14 @@ def _element_text(element, record=None):
         fallback = (
             element.get('sample_value')
             or DEFAULT_SAMPLE_BY_TYPE.get(element['type'], ''))
+    value_template = element.get('value_template')
+    if not value_template and record and _has_template_expression(fallback):
+        value_template = fallback
+        fallback = DEFAULT_SAMPLE_BY_TYPE.get(element['type'], '')
     if record and '{' in str(fallback or '') and '}' in str(fallback or ''):
         fallback = DEFAULT_SAMPLE_BY_TYPE.get(element['type'], '')
     return render_value_template(
-        element.get('value_template'), record, fallback=fallback)
+        value_template, record, fallback=fallback)
 
 
 def _pdf_text(value):
