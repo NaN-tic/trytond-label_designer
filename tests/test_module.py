@@ -1,4 +1,5 @@
 # This file is part of label_designer module for Tryton.
+import datetime
 from io import BytesIO
 import json
 from types import SimpleNamespace
@@ -1082,6 +1083,30 @@ class LabelDesignerTestCase(ModuleTestCase):
         self.assertEqual(
             render_value_template('(01){o.product.box_barcode}', Record()),
             '(01)18437008171996')
+
+    @with_transaction()
+    def test_render_value_template_accepts_gs1_date_filter(self):
+        class RawLot:
+            expiration_date = datetime.date(2030, 6, 30)
+
+        class RenderLot:
+            expiration_date = '30/06/2030'
+
+        class Lot:
+            raw = RawLot()
+            render = RenderLot()
+
+        class Record:
+            lot = Lot()
+
+        self.assertEqual(
+            render_value_template(
+                '15{o.lot.render.expiration_date | GS1}', Record()),
+            '15300630')
+        self.assertEqual(
+            render_value_template(
+                '15{{ o.lot.raw.expiration_date|gs1_date }}', Record()),
+            '15300630')
 
     @with_transaction()
     def test_sample_value_template_is_rendered_with_record(self):
