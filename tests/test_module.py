@@ -1083,5 +1083,42 @@ class LabelDesignerTestCase(ModuleTestCase):
             render_value_template('(01){o.product.box_barcode}', Record()),
             '(01)18437008171996')
 
+    @with_transaction()
+    def test_sample_value_template_is_rendered_with_record(self):
+        class RawProduct:
+            weight = '7.80'
+
+        class Product:
+            raw = RawProduct()
+
+        class Record:
+            product = Product()
+
+        html = render_label_html({
+                'width': 80,
+                'height': 40,
+                'unit': 'mm',
+                'background_color': '#ffffff',
+                'elements': [{
+                        'name': 'Info',
+                        'type': 'text',
+                        'sample_value': (
+                            'Envasado: {time}\n'
+                            'Peso neto: {o.product.raw.weight} KG'),
+                        'x': 5,
+                        'y': 5,
+                        'width': 40,
+                        'height': 20,
+                        'font_size': 3,
+                        'text_align': 'left',
+                        'color': '#111111',
+                        'background_color': 'transparent',
+                    }],
+                }, Record())
+
+        self.assertIn('Peso neto: 7.80 KG', html)
+        self.assertNotIn('{time}', html)
+        self.assertNotIn('{o.product.raw.weight}', html)
+
 
 del ModuleTestCase
