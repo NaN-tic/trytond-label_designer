@@ -485,7 +485,7 @@ class LabelDesignerTestCase(ModuleTestCase):
         Element = pool.get('label.template.element')
         User = pool.get('res.user')
 
-        user_model, = Model.search([('model', '=', 'res.user')], limit=1)
+        user_model, = Model.search([('name', '=', 'res.user')], limit=1)
         user = User(Transaction().user)
         element = Element(type='text', value_template='Usuari {o.render.name}')
         template = Template(source_model=user_model, elements=[element])
@@ -503,7 +503,7 @@ class LabelDesignerTestCase(ModuleTestCase):
         Element = pool.get('label.template.element')
         User = pool.get('res.user')
 
-        user_model, = Model.search([('model', '=', 'res.user')], limit=1)
+        user_model, = Model.search([('name', '=', 'res.user')], limit=1)
         user = User(Transaction().user)
         template = Template(source_model=user_model, preview_record=user)
         element = Element(template=template, type='text',
@@ -520,7 +520,7 @@ class LabelDesignerTestCase(ModuleTestCase):
         Template = pool.get('label.template')
         Element = pool.get('label.template.element')
 
-        user_model, = Model.search([('model', '=', 'res.user')], limit=1)
+        user_model, = Model.search([('name', '=', 'res.user')], limit=1)
         template, = Template.create([{
                     'name': 'Template',
                     'code': 'MULTILINE',
@@ -555,7 +555,7 @@ class LabelDesignerTestCase(ModuleTestCase):
         Template = pool.get('label.template')
         User = pool.get('res.user')
 
-        user_model, = Model.search([('model', '=', 'res.user')], limit=1)
+        user_model, = Model.search([('name', '=', 'res.user')], limit=1)
         user = User(Transaction().user)
         template, = Template.create([{
                     'name': 'Template',
@@ -596,12 +596,12 @@ class LabelDesignerTestCase(ModuleTestCase):
         Model = pool.get('ir.model')
         Template = pool.get('label.template')
 
-        production_model, = Model.search([('model', '=', 'production')], limit=1)
+        production_model, = Model.search([('name', '=', 'production')], limit=1)
         template = Template(source_model=production_model)
 
         self.assertEqual(
             template.get_preview_record(),
-            [(None, ''), ('production', production_model.name)])
+            [(None, ''), ('production', production_model.string)])
 
     @with_transaction()
     def test_action_report_accepts_any_report(self):
@@ -617,7 +617,7 @@ class LabelDesignerTestCase(ModuleTestCase):
         Template = pool.get('label.template')
         ActionReport = pool.get('ir.action.report')
 
-        production_model, = Model.search([('model', '=', 'production')], limit=1)
+        production_model, = Model.search([('name', '=', 'production')], limit=1)
         report, = ActionReport.search([
                 ('model', '=', 'production'),
                 ('report_name', '=', 'label.template.pdf'),
@@ -634,8 +634,8 @@ class LabelDesignerTestCase(ModuleTestCase):
         Template = pool.get('label.template')
         User = pool.get('res.user')
 
-        production_model, = Model.search([('model', '=', 'production')], limit=1)
-        user_model, = Model.search([('model', '=', 'res.user')], limit=1)
+        production_model, = Model.search([('name', '=', 'production')], limit=1)
+        user_model, = Model.search([('name', '=', 'res.user')], limit=1)
         user = User(Transaction().user)
 
         template = Template(
@@ -657,8 +657,8 @@ class LabelDesignerTestCase(ModuleTestCase):
         Template = pool.get('label.template')
         ActionReport = pool.get('ir.action.report')
 
-        production_model, = Model.search([('model', '=', 'production')], limit=1)
-        user_model, = Model.search([('model', '=', 'res.user')], limit=1)
+        production_model, = Model.search([('name', '=', 'production')], limit=1)
+        user_model, = Model.search([('name', '=', 'res.user')], limit=1)
         report, = ActionReport.create([{
                     'name': 'User Report',
                     'model': 'res.user',
@@ -688,8 +688,8 @@ class LabelDesignerTestCase(ModuleTestCase):
         Model = pool.get('ir.model')
         Template = pool.get('label.template')
 
-        production_model, = Model.search([('model', '=', 'production')], limit=1)
-        user_model, = Model.search([('model', '=', 'res.user')], limit=1)
+        production_model, = Model.search([('name', '=', 'production')], limit=1)
+        user_model, = Model.search([('name', '=', 'res.user')], limit=1)
         template, = Template.create([{
                     'name': 'Template',
                     'code': 'MODEL',
@@ -723,7 +723,7 @@ class LabelDesignerTestCase(ModuleTestCase):
         User = pool.get('res.user')
         ActionReport = pool.get('ir.action.report')
 
-        user_model, = Model.search([('model', '=', 'res.user')], limit=1)
+        user_model, = Model.search([('name', '=', 'res.user')], limit=1)
         user = User(Transaction().user)
         action_report, = ActionReport.create([{
                     'name': 'User Report',
@@ -933,7 +933,7 @@ class LabelDesignerTestCase(ModuleTestCase):
         Model = pool.get('ir.model')
         Template = pool.get('label.template')
 
-        production_model, = Model.search([('model', '=', 'production')], limit=1)
+        production_model, = Model.search([('name', '=', 'production')], limit=1)
         template, = Template.create([{
                     'name': 'Template',
                     'code': 'SYNC',
@@ -1003,7 +1003,7 @@ class LabelDesignerTestCase(ModuleTestCase):
         Template = pool.get('label.template')
         Element = pool.get('label.template.element')
 
-        production_model, = Model.search([('model', '=', 'production')], limit=1)
+        production_model, = Model.search([('name', '=', 'production')], limit=1)
         template, = Template.create([{
                     'name': 'Template',
                     'code': 'NULLSEQ',
