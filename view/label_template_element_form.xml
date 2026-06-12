@@ -11,6 +11,10 @@
     <field name="value_template" colspan="5"/>
     <label name="sample_value"/>
     <field name="sample_value" colspan="5"/>
+    <label name="image_source"/>
+    <field name="image_source" colspan="5"/>
+    <label name="image_fit"/>
+    <field name="image_fit"/>
     <label name="x"/>
     <field name="x"/>
     <label name="y"/>
