@@ -22,7 +22,7 @@ SUPPORTED_BARCODES = {
 DEFAULT_BARCODE_NAME = 'gs1_128'
 
 
-def _resolve_reference_record(value):
+def _resolve_reference_record(value, model_name=None):
     if not value:
         return None
     if isinstance(value, Model):
@@ -36,6 +36,15 @@ def _resolve_reference_record(value):
                 return Pool().get(model_name)(int(record_id))
             except (KeyError, TypeError, ValueError):
                 return None
+    if isinstance(value, str) and model_name:
+        try:
+            records = Pool().get(model_name).search([
+                    ('rec_name', '=', value),
+                    ], limit=1)
+        except (KeyError, TypeError, ValueError):
+            return None
+        if records:
+            return records[0]
     return None
 
 
@@ -142,19 +151,19 @@ class LabelTemplate(ModelSQL, ModelView):
     def get_preview_record(self):
         if not self.source_model:
             return [(None, '')]
-        return [(None, ''), (self.source_model.model, self.source_model.name)]
+        return [(None, ''), (self.source_model.name, self.source_model.string)]
 
     @fields.depends('source_model', 'preview_record', 'action_report', 'elements')
     def on_change_source_model(self):
         if (self.preview_record and self.source_model
-                and self.preview_record.__name__ != self.source_model.model):
+                and self.preview_record.__name__ != self.source_model.name):
             self.preview_record = None
         if (self.action_report and self.source_model
-                and self.action_report.model != self.source_model.model):
+                and self.action_report.model != self.source_model.name):
             self.action_report = None
         if self.source_model and not self.action_report:
             self.action_report = self._label_action_report(
-                self.source_model.model)
+                self.source_model.name)
 
     @fields.depends('preview_record', 'elements')
     def on_change_preview_record(self):
@@ -163,12 +172,16 @@ class LabelTemplate(ModelSQL, ModelView):
 
     @fields.depends(*DESIGN_DEPENDS)
     def get_preview(self, name):
-        record = _resolve_reference_record(self.preview_record)
+        record = _resolve_reference_record(
+            self.preview_record,
+            self.source_model.name if self.source_model else None)
         return render_label_html(self._design_payload(), record).encode('utf-8')
 
     @fields.depends(*DESIGN_DEPENDS)
     def get_designer_data(self, name):
-        record = _resolve_reference_record(self.preview_record)
+        record = _resolve_reference_record(
+            self.preview_record,
+            self.source_model.name if self.source_model else None)
         return designer_preview_payload(self._design_payload(), record)
 
     @fields.depends(*DESIGN_DEPENDS)
@@ -195,7 +208,7 @@ class LabelTemplate(ModelSQL, ModelView):
             'name': self.name,
             'code': self.code,
             'source_model': (
-                self.source_model.model if self.source_model else None),
+                self.source_model.name if self.source_model else None),
             'source_model_id': (
                 self.source_model.id if self.source_model else None),
             'action_report': (
@@ -230,7 +243,9 @@ class LabelTemplate(ModelSQL, ModelView):
 
     def _designer_write_values(self, payload):
         element_values = []
-        preview_record = _resolve_reference_record(self.preview_record)
+        preview_record = _resolve_reference_record(
+            self.preview_record,
+            self.source_model.name if self.source_model else None)
         for element in payload.get('elements', []):
             element_type = element.get('type') or 'text'
             show_border = element.get('show_border')
@@ -397,7 +412,9 @@ class LabelTemplateElement(sequence_ordered(), ModelSQL, ModelView):
         record = None
         if getattr(self, 'template', None):
             record = _resolve_reference_record(
-                getattr(self.template, 'preview_record', None))
+                getattr(self.template, 'preview_record', None),
+                (self.template.source_model.name
+                    if self.template.source_model else None))
         if not record:
             return
         if self.type == 'line':

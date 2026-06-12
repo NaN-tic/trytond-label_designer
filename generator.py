@@ -10,6 +10,7 @@ import textwrap
 from datetime import date, datetime
 from html import escape
 
+import jinja2
 import weasyprint
 
 try:
@@ -95,8 +96,8 @@ if HTMLReportMixin:
     class LabelDesignerHTMLReportMixin(HTMLReportMixin):
 
         @classmethod
-        def get_jinja_filters(cls):
-            filters = super().get_jinja_filters()
+        def get_template_filters(cls):
+            filters = super().get_template_filters()
             filters.update({
                     'GS1': gs1_date,
                     'gs1_date': gs1_date,
@@ -153,8 +154,28 @@ def _render_simple_brace_expressions(value_template, record=None):
     return value if replaced else ''
 
 
+def _get_template_filters():
+    filters = {}
+    if LabelDesignerHTMLReportMixin:
+        try:
+            filters.update(LabelDesignerHTMLReportMixin.get_template_filters())
+        except Exception:
+            pass
+    filters.update({
+            'GS1': gs1_date,
+            'gs1_date': gs1_date,
+            })
+    return filters
+
+
+def _render_jinja_template(template, **context):
+    environment = jinja2.Environment(autoescape=False)
+    environment.filters.update(_get_template_filters())
+    return environment.from_string(template).render(**context)
+
+
 def render_value_template(value_template, record=None, fallback=''):
-    if not value_template or not LabelDesignerHTMLReportMixin:
+    if not value_template:
         return fallback
     template = _as_template_string(value_template)
     if not template:
@@ -163,13 +184,13 @@ def render_value_template(value_template, record=None, fallback=''):
     render_records = []
     if record and DualRecord and hasattr(record, '_fields'):
         render_records.append(DualRecord(record))
-    if record not in render_records:
+    if not any(record is render_record for render_record in render_records):
         render_records.append(record)
     for render_record in render_records:
         records = [render_record] if render_record else []
         try:
-            value = LabelDesignerHTMLReportMixin.render_template_jinja(
-                None, prefix + template, record=render_record, records=records)
+            value = _render_jinja_template(
+                prefix + template, record=render_record, records=records)
         except Exception:
             value = _render_simple_brace_expressions(
                 value_template, render_record)
@@ -664,6 +685,7 @@ def _python_helper():
         from dominate.tags import div
         from dominate.util import raw
         from datetime import date, datetime
+        import jinja2
         import re
 
         try:
@@ -706,8 +728,8 @@ def _python_helper():
             class LabelDesignerHTMLReportMixin(HTMLReportMixin):
 
                 @classmethod
-                def get_jinja_filters(cls):
-                    filters = super().get_jinja_filters()
+                def get_template_filters(cls):
+                    filters = super().get_template_filters()
                     filters.update({
                             'GS1': gs1_date,
                             'gs1_date': gs1_date,
@@ -728,24 +750,51 @@ def _python_helper():
             return value
 
 
+        def get_template_filters():
+            filters = {}
+            if LabelDesignerHTMLReportMixin:
+                try:
+                    filters.update(LabelDesignerHTMLReportMixin.get_template_filters())
+                except Exception:
+                    pass
+            filters.update({
+                    'GS1': gs1_date,
+                    'gs1_date': gs1_date,
+                    })
+            return filters
+
+
+        def render_jinja_template(template, **context):
+            environment = jinja2.Environment(autoescape=False)
+            environment.filters.update(get_template_filters())
+            return environment.from_string(template).render(**context)
+
+
         def render_value_template(value_template, record=None, fallback=''):
-            if not value_template or not LabelDesignerHTMLReportMixin:
+            if not value_template:
                 return fallback
             template = value_template.strip()
             if not template:
                 return fallback
             if '{{' not in template and '{%' not in template:
                 template = re.sub(r'\\{([^{}]+)\\}', r'{{ \\1 }}', template)
+            render_records = []
             if record and DualRecord and hasattr(record, '_fields'):
-                record = DualRecord(record)
-            try:
-                value = LabelDesignerHTMLReportMixin.render_template_jinja(
-                    None, '{% set o = record %}' + template,
-                    record=record, records=[record] if record else [])
-            except Exception:
-                return fallback
-            value = (value or '').strip()
-            return value or fallback
+                render_records.append(DualRecord(record))
+            if not any(record is render_record for render_record in render_records):
+                render_records.append(record)
+            for render_record in render_records:
+                try:
+                    value = render_jinja_template(
+                        '{% set o = record %}' + template,
+                        record=render_record,
+                        records=[render_record] if render_record else [])
+                except Exception:
+                    continue
+                value = (value or '').strip()
+                if value:
+                    return value
+            return fallback
 
 
         def render_barcode_svg(name, code, color='#111111',
