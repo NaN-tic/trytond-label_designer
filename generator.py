@@ -4,7 +4,6 @@ import io
 import json
 import markdown
 import re
-import textwrap
 from datetime import date, datetime
 from html import escape
 
@@ -492,6 +491,62 @@ def _barcode_render_value(element, record=None):
         return _gs1_encoded_value(_barcode_display_text(element, record))
     return _barcode_sample(element, record)
 
+
+def barcode_display_text(name, value):
+    if name == 'gs1_128':
+        return _gs1_human_value(value)
+    return value
+
+
+def barcode_render_value(name, value):
+    if name == 'gs1_128':
+        return _gs1_encoded_value(value)
+    return value
+
+
+def render_barcode_image(name, code, color='#111111',
+        module_width=0.2, module_height=15.0, quiet_zone=1.0,
+        font_size=8.0, text_distance=1.0):
+    if not python_barcode or not ImageWriter:
+        return ''
+    try:
+        generator = python_barcode.get(name)
+        output = io.BytesIO()
+        generator(
+            barcode_render_value(name, barcode_display_text(name, code)),
+            writer=ImageWriter()).write(output, options={
+                'format': 'PNG',
+                'module_width': max(float(module_width or 0.2), 0.05),
+                'module_height': max(float(module_height or 15.0), 1.0),
+                'quiet_zone': max(float(quiet_zone or 1.0), 0.0),
+                'font_size': 0,
+                'text_distance': 0,
+                'background': 'white',
+                'foreground': color,
+            }, text='')
+    except Exception:
+        return ''
+    return _png_data_uri(output.getvalue())
+
+
+def render_qrcode_svg(code, box_size=6, border=1, error_correction='M'):
+    if not pyqrcode or not SvgImage:
+        return '<div>qrcode not installed</div>'
+    error_correction = getattr(
+        pyqrcode,
+        f'ERROR_CORRECT_{str(error_correction or "M").upper()}',
+        pyqrcode.ERROR_CORRECT_M)
+    qr_code = pyqrcode.make(
+        str(code),
+        image_factory=SvgImage,
+        error_correction=error_correction,
+        box_size=max(int(box_size or 6), 1),
+        border=max(int(border or 1), 0),
+    )
+    output = io.BytesIO()
+    qr_code.save(stream=output)
+    return output.getvalue().decode('utf-8')
+
 def _image(element, record=None):
     if element['type'] == 'barcode':
         return _png_data_uri(_barcode_png(element, record))
@@ -758,309 +813,6 @@ def _designer_preview_css():
     ]
 
 
-def _python_helper():
-    return textwrap.dedent("""
-        from dominate.tags import div, img
-        from dominate.util import raw
-        from datetime import date, datetime
-        import base64
-        import io
-        import re
-
-        try:
-            from trytond.tools import qrcode as tryton_qrcode
-        except ImportError:  # pragma: no cover
-            tryton_qrcode = None
-
-        try:
-            import barcode as python_barcode
-            from barcode.writer import ImageWriter
-        except ImportError:  # pragma: no cover
-            python_barcode = None
-            ImageWriter = None
-
-        try:
-            from trytond.modules.html_report.engine import (
-                DualRecord, HTMLReportMixin)
-        except ImportError:  # pragma: no cover
-            DualRecord = None
-            HTMLReportMixin = None
-
-
-        def gs1_date(value):
-            if not value:
-                return ''
-            if isinstance(value, datetime):
-                value = value.date()
-            if isinstance(value, date):
-                return value.strftime('%y%m%d')
-            if isinstance(value, str):
-                value = value.strip()
-                for format_ in ('%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y'):
-                    try:
-                        return datetime.strptime(value, format_).strftime(
-                            '%y%m%d')
-                    except ValueError:
-                        pass
-            return value
-
-
-        def image(value, mime_type='image/jpeg'):
-            if not value:
-                return ''
-            if isinstance(value, memoryview):
-                value = value.tobytes()
-            if isinstance(value, str):
-                value = value.strip()
-                if value.startswith(('data:', 'http://', 'https://')):
-                    return value
-                return 'data:%s;base64,%s' % (mime_type, value)
-            if isinstance(value, bytearray):
-                value = bytes(value)
-            if isinstance(value, bytes):
-                return 'data:%s;base64,%s' % (
-                    mime_type, base64.b64encode(value).decode('ascii'))
-            return ''
-
-
-        if HTMLReportMixin:
-            class LabelDesignerHTMLReportMixin(HTMLReportMixin):
-
-                @classmethod
-                def get_jinja_filters(cls):
-                    filters = super().get_jinja_filters()
-                    filters.update({
-                            'GS1': gs1_date,
-                            'gs1_date': gs1_date,
-                            'image': image,
-                            })
-                    return filters
-        else:  # pragma: no cover
-            LabelDesignerHTMLReportMixin = None
-
-
-        def resolve_attr(record, path, default=''):
-            if not record or not path:
-                return default
-            value = record
-            for chunk in path.split('.'):
-                value = getattr(value, chunk, None)
-                if value is None:
-                    return default
-            return value
-
-
-        def render_value_template(value_template, record=None, fallback=''):
-            if not value_template or not LabelDesignerHTMLReportMixin:
-                return fallback
-            template = value_template.strip()
-            if not template:
-                return fallback
-            if '{{' not in template and '{%' not in template:
-                template = re.sub(r'\\{([^{}]+)\\}', r'{{ \\1 }}', template)
-            if record and DualRecord and hasattr(record, '_fields'):
-                record = DualRecord(record)
-            try:
-                value = LabelDesignerHTMLReportMixin.render_template_jinja(
-                    None, '{% set o = record %}' + template,
-                    record=record, records=[record] if record else [])
-            except Exception:
-                return fallback
-            value = (value or '').strip()
-            return value or fallback
-
-
-        GS1_FIXED_AI_LENGTHS = {
-            '00': 18,
-            '01': 14,
-            '02': 14,
-            '11': 6,
-            '13': 6,
-            '15': 6,
-            '17': 6,
-            '20': 2,
-        }
-        GS1_VARIABLE_AIS = {
-            '10', '21', '22', '30', '37', '240', '241', '250'}
-        GS1_FNC1 = '\\xf1'
-
-
-        def compact_gs1_value(value):
-            return re.sub(r'[\\s()]+', '', str(value or '')).replace(
-                '\\x1d', GS1_FNC1)
-
-
-        def gs1_ai_at(value, position):
-            for size in (4, 3, 2):
-                ai = value[position:position + size]
-                if ai in GS1_FIXED_AI_LENGTHS or ai in GS1_VARIABLE_AIS:
-                    return ai
-            return None
-
-
-        def next_gs1_ai_position(value, position):
-            for index in range(position + 1, len(value)):
-                ai = gs1_ai_at(value, index)
-                if not ai:
-                    continue
-                length = GS1_FIXED_AI_LENGTHS.get(ai)
-                if length is None or index + len(ai) + length <= len(value):
-                    return index
-            return len(value)
-
-
-        def gs1_parts_from_parentheses(value):
-            value = re.sub(r'\\s+', '', str(value or ''))
-            position = 0
-            parts = []
-            while position < len(value):
-                if value[position] != '(':
-                    return []
-                end = value.find(')', position + 1)
-                if end < 0:
-                    return []
-                ai = value[position + 1:end]
-                if ai not in GS1_FIXED_AI_LENGTHS and ai not in GS1_VARIABLE_AIS:
-                    return []
-                data_start = end + 1
-                next_ai = len(value)
-                search = data_start
-                while search < len(value):
-                    candidate = value.find('(', search)
-                    if candidate < 0:
-                        break
-                    candidate_end = value.find(')', candidate + 1)
-                    if candidate_end < 0:
-                        break
-                    candidate_ai = value[candidate + 1:candidate_end]
-                    if (candidate_ai in GS1_FIXED_AI_LENGTHS
-                            or candidate_ai in GS1_VARIABLE_AIS):
-                        next_ai = candidate
-                        break
-                    search = candidate + 1
-                data = value[data_start:next_ai]
-                if not data:
-                    return []
-                parts.append((ai, data.replace('\\x1d', GS1_FNC1)))
-                position = next_ai
-            return parts
-
-
-        def gs1_parts_from_compact(value):
-            compact = compact_gs1_value(value)
-            position = 0
-            parts = []
-            while position < len(compact):
-                ai = gs1_ai_at(compact, position)
-                if not ai:
-                    return []
-                data_start = position + len(ai)
-                length = GS1_FIXED_AI_LENGTHS.get(ai)
-                if length is None:
-                    data_end = next_gs1_ai_position(compact, data_start)
-                else:
-                    data_end = data_start + length
-                if data_end > len(compact) or data_start == data_end:
-                    return []
-                parts.append((ai, compact[data_start:data_end]))
-                position = data_end
-            return parts
-
-
-        def gs1_encoded_value(value):
-            raw_value = str(value or '')
-            if GS1_FNC1 in raw_value:
-                return compact_gs1_value(raw_value)
-            parts = gs1_parts_from_parentheses(raw_value)
-            if not parts:
-                parts = gs1_parts_from_compact(raw_value)
-            if not parts:
-                return compact_gs1_value(raw_value)
-            encoded = []
-            for index, (ai, data) in enumerate(parts):
-                encoded.append(ai + data)
-                if ai in GS1_VARIABLE_AIS and index < len(parts) - 1:
-                    encoded.append(GS1_FNC1)
-            return ''.join(encoded)
-
-
-        def gs1_human_value(value):
-            if '(' in str(value or '') and ')' in str(value or ''):
-                return re.sub(r'\\s+', '', str(value or ''))
-            compact = compact_gs1_value(value)
-            if not compact:
-                return ''
-            position = 0
-            parts = []
-            while position < len(compact):
-                ai = gs1_ai_at(compact, position)
-                if not ai:
-                    if not parts:
-                        return str(value or '')
-                    parts.append(compact[position:])
-                    break
-                data_start = position + len(ai)
-                length = GS1_FIXED_AI_LENGTHS.get(ai)
-                if length is None:
-                    data_end = next_gs1_ai_position(compact, data_start)
-                else:
-                    data_end = data_start + length
-                if data_end > len(compact) or data_start == data_end:
-                    if not parts:
-                        return str(value or '')
-                    parts.append(compact[position:])
-                    break
-                parts.append('(%s)%s' % (ai, compact[data_start:data_end]))
-                position = data_end
-            return ''.join(parts)
-
-
-        def barcode_render_value(name, value):
-            if name == 'gs1_128':
-                return gs1_encoded_value(value)
-            return value
-
-
-        def barcode_display_text(name, value):
-            if name == 'gs1_128':
-                return gs1_human_value(value)
-            return value
-
-
-        def render_barcode_image(name, code, color='#111111',
-                module_width=0.2, module_height=15.0, quiet_zone=1.0,
-                font_size=8.0, text_distance=1.0):
-            if not python_barcode or not ImageWriter:
-                return ''
-            generator = python_barcode.get(name)
-            output = io.BytesIO()
-            generator(
-                barcode_render_value(name, barcode_display_text(name, code)),
-                writer=ImageWriter()).write(output, options={
-                    'format': 'PNG',
-                    'module_width': max(float(module_width or 0.2), 0.05),
-                    'module_height': max(float(module_height or 15.0), 1.0),
-                    'quiet_zone': max(float(quiet_zone or 1.0), 0.0),
-                    'font_size': 0,
-                    'text_distance': 0,
-                    'background': 'white',
-                    'foreground': color,
-                }, text='')
-            encoded = base64.b64encode(output.getvalue()).decode('ascii')
-            return 'data:image/png;base64,%s' % encoded
-
-
-        def render_qrcode_svg(code, box_size=6, border=1,
-                error_correction='M'):
-            if not tryton_qrcode:
-                return '<div>qrcode unavailable</div>'
-            image = tryton_qrcode.generate_svg(
-                str(code), box_size=box_size, border=border,
-                error_correction=error_correction)
-            return image.getvalue().decode('utf-8')
-    """).strip()
-
-
 def _python_element(element, selector):
     if element['type'] == 'text':
         text = (
@@ -1169,7 +921,14 @@ def generate_label_assets(design):
     css_blocks.extend(_designer_preview_css())
 
     python_lines = [
-        _python_helper(),
+        '\n'.join([
+            'from dominate.tags import div, img',
+            'from dominate.util import raw',
+            'from trytond.modules.label_designer.generator import (',
+            '    barcode_display_text, render_barcode_image,',
+            '    render_qrcode_svg, render_value_template,',
+            ')',
+        ]),
         '',
         '',
         'def build_label(record=None):',
@@ -1255,6 +1014,67 @@ def render_label_html(design, record=None):
             ]).strip() + '\n'
 
 
+def _render_label_markup_element(design, element, selector, record=None,
+        template=False):
+    element = dict(element, unit=design.get('unit', 'mm'))
+
+    def _img_tag(src, cls):
+        if template:
+            return f'<img src="{src}" class="{cls}"/>'
+        return f'<img class="{cls}" src="{src}"/>'
+
+    if element['type'] == 'line':
+        return f'  <div class="label-element {selector}"></div>'
+    if element['type'] == 'barcode':
+        image_src = escape(_image(element, record), quote=True)
+        text = escape(str(_barcode_display_text(element, record)))
+        if _barcode_name(element) in NATIVE_TEXT_BARCODES:
+            return (
+                f'  <div class="label-element {selector}">'
+                f'<div class="label-designer-placeholder barcode-placeholder native-text">'
+                f'<div class="barcode-placeholder-bars">'
+                f'{_img_tag(image_src, "barcode-placeholder-image")}</div>'
+                f'</div>'
+                f'</div>')
+        return (
+            f'  <div class="label-element {selector}">'
+            f'<div class="label-designer-placeholder barcode-placeholder">'
+            f'<div class="barcode-placeholder-bars">'
+            f'{_img_tag(image_src, "barcode-placeholder-image")}</div>'
+            f'<div class="barcode-placeholder-value">{text}</div>'
+            f'</div>'
+            f'</div>')
+    if element['type'] == 'qrcode':
+        image_src = _svg_data_uri(_svg_value(element, record))
+        image_class = 'qrcode-image' if template else 'label-designer-qrcode-image'
+        return (
+            f'  <div class="label-element {selector}">'
+            f'{_img_tag(image_src, image_class)}</div>')
+    if element['type'] == 'image':
+        source = escape(_image_source(element, record), quote=True)
+        image_class = 'label-image' if template else 'label-designer-image'
+        return (
+            f'  <div class="label-element {selector}">'
+            f'{_img_tag(source, image_class)}</div>')
+    text = render_markdown(str(_element_text(element, record)))
+    return (
+        f'  <div class="label-element {selector}">'
+        f'<div class="label-markdown">{text}</div></div>')
+
+
+def _render_label_markup(design, record=None, template=False):
+    elements = design.get('elements', [])
+    html_lines = ['{% set o = record %}'] if template else []
+    html_lines.append('<div class="label-sheet">')
+    for index, element in enumerate(elements, start=1):
+        selector = _element_selector(element, index)
+        html_lines.append(
+            _render_label_markup_element(
+                design, element, selector, record=record, template=template))
+    html_lines.append('</div>')
+    return '\n'.join(html_lines).strip() + '\n'
+
+
 def render_label_css(design):
     unit = design.get('unit', 'mm')
     width = design.get('width', 100)
@@ -1303,98 +1123,11 @@ def render_label_css(design):
 
 
 def render_label_markup(design, record=None):
-    elements = design.get('elements', [])
-    html_lines = ['<div class="label-sheet">']
-    for index, element in enumerate(elements, start=1):
-        selector = _element_selector(element, index)
-        if element['type'] == 'line':
-            html_lines.append(f'  <div class="label-element {selector}"></div>')
-        elif element['type'] == 'barcode':
-            text = escape(str(_barcode_display_text(element, record)))
-            element = dict(element, unit=design.get('unit', 'mm'))
-            image_src = _image(element, record)
-            native_class = (
-                ' native-text' if _barcode_name(element) in NATIVE_TEXT_BARCODES
-                else '')
-            if _barcode_name(element) in NATIVE_TEXT_BARCODES:
-                html_lines.append(
-                    f'  <div class="label-element {selector}">'
-                    f'<div class="label-designer-placeholder barcode-placeholder{native_class}">'
-                    f'<div class="barcode-placeholder-bars">'
-                    f'<img class="barcode-placeholder-image" src="{image_src}"/></div>'
-                    f'</div>'
-                    f'</div>')
-            else:
-                html_lines.append(
-                    f'  <div class="label-element {selector}">'
-                    f'<div class="label-designer-placeholder barcode-placeholder">'
-                    f'<div class="barcode-placeholder-bars">'
-                    f'<img class="barcode-placeholder-image" src="{image_src}"/></div>'
-                    f'<div class="barcode-placeholder-value">{text}</div>'
-                    f'</div>'
-                    f'</div>')
-        elif element['type'] == 'qrcode':
-            image_src = _svg_data_uri(_svg_value(element, record))
-            html_lines.append(
-                f'  <div class="label-element {selector}">'
-                f'<img class="label-designer-qrcode-image" src="{image_src}"/></div>')
-        elif element['type'] == 'image':
-            source = escape(_image_source(element, record), quote=True)
-            html_lines.append(
-                f'  <div class="label-element {selector}">'
-                f'<img class="label-designer-image" src="{source}"/></div>')
-        else:
-            text = render_markdown(str(_element_text(element, record)))
-            html_lines.append(
-                f'  <div class="label-element {selector}"><div class="label-markdown">{text}</div></div>')
-    html_lines.append('</div>')
-    return '\n'.join(html_lines).strip() + '\n'
+    return _render_label_markup(design, record, template=False)
 
 
 def render_label_markup_template(design, record=None):
-    elements = design.get('elements', [])
-    html_lines = ['{% set o = record %}', '<div class="label-sheet">']
-    for index, element in enumerate(elements, start=1):
-        selector = _element_selector(element, index)
-        if element['type'] == 'line':
-            html_lines.append(f'  <div class="label-element {selector}"></div>')
-        elif element['type'] == 'barcode':
-            element = dict(element, unit=design.get('unit', 'mm'))
-            image_src = escape(_image(element, record), quote=True)
-            if _barcode_name(element) in NATIVE_TEXT_BARCODES:
-                html_lines.append(
-                    f'  <div class="label-element {selector}">'
-                    f'<div class="label-designer-placeholder barcode-placeholder native-text">'
-                    f'<div class="barcode-placeholder-bars">'
-                    f'<img src="{image_src}" class="barcode-placeholder-image"/></div>'
-                    f'</div>'
-                    f'</div>')
-            else:
-                text = escape(str(_barcode_display_text(element, record)))
-                html_lines.append(
-                    f'  <div class="label-element {selector}">'
-                    f'<div class="label-designer-placeholder barcode-placeholder">'
-                    f'<div class="barcode-placeholder-bars">'
-                    f'<img src="{image_src}" class="barcode-placeholder-image"/></div>'
-                    f'<div class="barcode-placeholder-value">{text}</div>'
-                    f'</div>'
-                    f'</div>')
-        elif element['type'] == 'qrcode':
-            image_expr = _image(element, record)
-            html_lines.append(
-                f'  <div class="label-element {selector}">'
-                f'<img src="{image_expr}" class="qrcode-image"/></div>')
-        elif element['type'] == 'image':
-            source = escape(_image_source(element, record), quote=True)
-            html_lines.append(
-                f'  <div class="label-element {selector}">'
-                f'<img src="{source}" class="label-image"/></div>')
-        else:
-            text = render_markdown(str(_element_text(element, record)))
-            html_lines.append(
-                f'  <div class="label-element {selector}"><div class="label-markdown">{text}</div></div>')
-    html_lines.append('</div>')
-    return '\n'.join(html_lines).strip() + '\n'
+    return _render_label_markup(design, record, template=True)
 
 
 

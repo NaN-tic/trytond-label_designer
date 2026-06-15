@@ -88,7 +88,7 @@ class LabelDesignerTestCase(ModuleTestCase):
 
         self.assertIn('def build_label(record=None):', assets['python'])
         self.assertIn('render_value_template', assets['python'])
-        self.assertIn('trytond.modules.html_report.engine', assets['python'])
+        self.assertIn('trytond.modules.label_designer.generator', assets['python'])
         self.assertIn('.label-sheet {', assets['css'])
         self.assertIn('width: 100mm;', assets['css'])
         self.assertIn('Client de prova', assets['html'])
