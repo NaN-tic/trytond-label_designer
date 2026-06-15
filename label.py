@@ -20,6 +20,7 @@ SUPPORTED_BARCODES = {
     'gs1_128': 'GS1-128',
 }
 DEFAULT_BARCODE_NAME = 'gs1_128'
+SUPPORTED_IMAGE_FITS = {'contain', 'cover', 'fill'}
 
 
 def _resolve_reference_record(value):
@@ -43,7 +44,7 @@ def _element_states(*types_):
     return {'invisible': ~Eval('type').in_(list(types_))}
 
 
-VALUE_TEMPLATE_TYPES = ('text', 'barcode', 'qrcode')
+VALUE_TEMPLATE_TYPES = ('text', 'barcode', 'qrcode', 'image')
 DESIGN_DEPENDS = [
     'name', 'code', 'source_model', 'action_report', 'width', 'height', 'unit',
     'grid_size', 'background_color', 'preview_record', 'elements',
@@ -250,6 +251,11 @@ class LabelTemplate(ModelSQL, ModelView):
                 'type': element_type,
                 'value_template': element.get('value_template'),
                 'sample_value': element.get('sample_value'),
+                'image_source': element.get('image_source'),
+                'image_fit': (
+                    element.get('image_fit')
+                    if element.get('image_fit') in SUPPORTED_IMAGE_FITS
+                    else 'contain'),
                 'x': float(element.get('x') or 0),
                 'y': float(element.get('y') or 0),
                 'width': float(element.get('width') or 20),
@@ -335,12 +341,22 @@ class LabelTemplateElement(sequence_ordered(), ModelSQL, ModelView):
             ('line', 'Line'),
             ('barcode', 'Barcode'),
             ('qrcode', 'QR Code'),
+            ('image', 'Image'),
             ], 'Type', required=True)
     value_template = fields.Text('Display Value',
         states=_element_states(*VALUE_TEMPLATE_TYPES),
         help='Example: {o.production.render.number}')
     sample_value = fields.Text('Sample Value',
         states=_element_states('text', 'barcode', 'qrcode'))
+    image_source = fields.Text('Image Source',
+        states=_element_states('image'),
+        help='URL, data URI or expression. Example: '
+        '{o.product.label_logo | image}')
+    image_fit = fields.Selection([
+            ('contain', 'Contain'),
+            ('cover', 'Cover'),
+            ('fill', 'Fill'),
+            ], 'Image Fit', states=_element_states('image'))
     x = fields.Float('X', required=True)
     y = fields.Float('Y', required=True)
     width = fields.Float('Width', required=True)
@@ -516,12 +532,18 @@ class LabelTemplateElement(sequence_ordered(), ModelSQL, ModelView):
     def default_qr_border():
         return 1
 
+    @staticmethod
+    def default_image_fit():
+        return 'contain'
+
     def as_payload(self):
         return {
             'name': self.name,
             'type': self.type,
             'value_template': self.value_template,
             'sample_value': self.sample_value,
+            'image_source': self.image_source,
+            'image_fit': self.image_fit,
             'x': self.x,
             'y': self.y,
             'width': self.width,

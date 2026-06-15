@@ -160,7 +160,7 @@
     left: 0;
     right: 0;
     top: 0;
-    height: 72%;
+    height: 78%;
     min-height: 0;
     overflow: hidden;
 }
@@ -171,6 +171,8 @@
     width: 100%;
     height: 100%;
     line-height: 0;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
     object-fit: fill;
     object-position: center bottom;
     display: block;
@@ -198,10 +200,10 @@
     position: absolute;
     left: 0;
     right: 0;
-    top: 72%;
-    height: 28%;
-    font-size: 0.34em;
-    line-height: 1.15;
+    top: 78%;
+    height: 22%;
+    font-size: 0.3em;
+    line-height: 1.1;
     letter-spacing: 0;
     text-align: center;
     white-space: nowrap;
@@ -215,6 +217,19 @@
     object-fit: fill;
     display: block;
     background: #fff;
+}
+
+.label-designer-image {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: transparent;
+}
+
+.image-placeholder {
+    align-self: center;
+    color: #776b59;
+    font-size: 0.7em;
 }
 
 .label-designer-inspector {
@@ -276,6 +291,12 @@
     width: 100%;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 12px;
+}
+
+.label-designer-file-input {
+    display: block;
+    margin-top: 6px;
+    width: 100%;
 }
 
 .label-designer-field > input[type="checkbox"] {
