@@ -135,13 +135,17 @@ class _LabelFormattedRecord:
 
     def __init__(self, record):
         self._record = record
+        self._cache = {}
 
     def __getattr__(self, name):
+        if name in self._cache:
+            return self._cache[name]
         value = self._get_value(name)
         field = self._record._fields.get(name)
         if field and field._type in {
                 'many2one', 'one2one', 'reference'} and value:
-            return _LabelTemplateRecord(value).render
+            value = _LabelTemplateRecord(value).render
+        self._cache[name] = value
         return value
 
     def _get_value(self, name):
