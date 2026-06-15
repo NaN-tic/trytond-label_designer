@@ -8,5 +8,6 @@
     <field name="height"/>
     <field name="barcode_name"/>
     <field name="barcode_text_distance"/>
+    <field name="image_fit"/>
     <field name="value_template"/>
 </tree>
