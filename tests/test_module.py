@@ -11,7 +11,7 @@ from trytond.tests.test_tryton import ModuleTestCase, with_transaction
 from trytond.transaction import Transaction
 
 from trytond.modules.label_designer.generator import (
-    DEFAULT_SAMPLE_BY_TYPE, _gs1_human_value, _strip_svg_text,
+    DEFAULT_SAMPLE_BY_TYPE, _gs1_human_value,
     designer_preview_payload, generate_label_assets, render_label_css,
     render_label_markup,
     render_label_markup_template, render_label_pdf, render_label_html,
@@ -132,7 +132,7 @@ class LabelDesignerTestCase(ModuleTestCase):
         self.assertIn('render_barcode_image', assets['python'])
         self.assertIn("render_barcode_image('gs1_128'", assets['python'])
         self.assertIn('render_qrcode_svg', assets['python'])
-        self.assertIn('.barcode-image {', assets['css'])
+        self.assertIn('.barcode-placeholder-image {', assets['css'])
 
     def test_generate_ean13_assets(self):
         assets = generate_label_assets({
@@ -273,34 +273,6 @@ class LabelDesignerTestCase(ModuleTestCase):
         self.assertIn('.barcode-placeholder-value {', css)
         self.assertIn('font-size: inherit;', css)
 
-    def test_strip_svg_text_removes_xml_and_doctype(self):
-        svg = _strip_svg_text(
-            '<?xml version="1.0" encoding="UTF-8"?>'
-            '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN">'
-            '<svg width="30.000mm" height="14.411mm"><text>ABC</text>'
-            '<rect width="10" height="10"/></svg>')
-
-        self.assertNotIn('<?xml', svg)
-        self.assertNotIn('<!DOCTYPE', svg)
-        self.assertNotIn('<text', svg)
-        self.assertIn('<rect', svg)
-        self.assertIn('width="100%"', svg)
-        self.assertIn('height="100%"', svg)
-        self.assertIn('viewBox="0 0 30.000 14.411"', svg)
-        self.assertIn('preserveAspectRatio="none"', svg)
-
-    def test_strip_svg_text_can_preserve_natural_barcode_size(self):
-        svg = _strip_svg_text(
-            '<svg width="30.000mm" height="14.411mm">'
-            '<text>ABC</text><rect width="10" height="10"/></svg>',
-            preserve_aspect_ratio='xMidYMid meet')
-
-        self.assertNotIn('<text', svg)
-        self.assertIn('width="30.000mm"', svg)
-        self.assertIn('height="14.411mm"', svg)
-        self.assertNotIn('width="100%"', svg)
-        self.assertIn('preserveAspectRatio="xMidYMid meet"', svg)
-
     def test_gs1_human_value_adds_ai_parentheses(self):
         self.assertEqual(
             _gs1_human_value('01184370081719961526081010251110'),
@@ -369,16 +341,6 @@ class LabelDesignerTestCase(ModuleTestCase):
 
         self.assertIn('class="qrcode-image"', html)
         self.assertRegex(html, r'<img src="[^"]*" class="qrcode-image"/>')
-
-    def test_strip_svg_text_keeps_text_for_native_ean(self):
-        svg = _strip_svg_text(
-            '<svg width="30.000mm" height="14.411mm"><text>9780201379624</text>'
-            '<rect width="10" height="10"/></svg>',
-            keep_text=True,
-            preserve_aspect_ratio='xMidYMid meet')
-
-        self.assertIn('<text>', svg)
-        self.assertIn('preserveAspectRatio="xMidYMid meet"', svg)
 
     def test_render_label_markup_ean_normalizes_non_digits(self):
         html = render_label_markup({
@@ -452,6 +414,28 @@ class LabelDesignerTestCase(ModuleTestCase):
         self.assertEqual(
             data['elements'][0]['preview_value'],
             '(01)12345678901231(10)ABC123')
+
+    def test_designer_preview_payload_includes_image_source(self):
+        payload = designer_preview_payload({
+                'width': 80,
+                'height': 40,
+                'unit': 'mm',
+                'elements': [{
+                        'name': 'Logo',
+                        'type': 'image',
+                        'image_source': 'https://example.com/logo.png',
+                        'image_fit': 'contain',
+                        'x': 2,
+                        'y': 2,
+                        'width': 20,
+                        'height': 20,
+                    }],
+                })
+
+        data = json.loads(payload)
+        self.assertEqual(
+            data['elements'][0]['preview_image_source'],
+            'https://example.com/logo.png')
 
     @with_transaction()
     def test_render_label_html_value_template(self):
