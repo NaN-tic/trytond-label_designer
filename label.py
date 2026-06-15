@@ -68,6 +68,8 @@ class LabelTemplate(ModelSQL, ModelView):
             ], 'Unit', required=True)
     grid_size = fields.Float('Grid Size', required=True)
     background_color = fields.Char('Background Color')
+    copies = fields.Integer('Copies',
+        help='Number of identical copies to print per label unit')
     notes = fields.Text('Notes')
     preview_record = fields.Reference('Preview Record',
         selection='get_preview_record')
@@ -120,6 +122,10 @@ class LabelTemplate(ModelSQL, ModelView):
     @staticmethod
     def default_background_color():
         return '#ffffff'
+
+    @staticmethod
+    def default_copies():
+        return 1
 
 
     @staticmethod
@@ -207,6 +213,7 @@ class LabelTemplate(ModelSQL, ModelView):
             'unit': self.unit,
             'grid_size': self.grid_size,
             'background_color': self.background_color,
+            'copies': getattr(self, 'copies', None) or 1,
             'preview_record': (
                 str(self.preview_record) if self.preview_record else None),
             'elements': [element.as_payload() for element in self.elements],
