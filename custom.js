@@ -81,11 +81,18 @@
                 ['barcode', 'Barcode'],
                 ['qrcode', 'QR'],
                 ['line', 'Line'],
+                ['image', 'Image'],
             ].forEach(item => {
                 jQuery('<button/>', {
                     'class': 'btn btn-default btn-sm',
                     'type': 'button',
-                }).text(item[1]).click(() => this.add_element(item[0]))
+                }).text(item[1]).click(() => {
+                    if (item[0] == 'image') {
+                        this.add_image_element();
+                    } else {
+                        this.add_element(item[0]);
+                    }
+                })
                     .appendTo(this.toolbar);
             });
             jQuery('<button/>', {
@@ -110,6 +117,21 @@
                 'class': 'hidden',
                 'name': attributes.name,
             }).appendTo(this.el);
+            this.image_file_input = jQuery('<input/>', {
+                'type': 'file',
+                'accept': 'image/*',
+                'class': 'hidden',
+            }).appendTo(this.el);
+            this.image_file_input.on('change', () => {
+                var file = this.image_file_input[0].files &&
+                    this.image_file_input[0].files[0];
+                this._read_image_file(file, data_uri => {
+                    this.add_element('image', {
+                        name: file.name || 'Image',
+                        image_source: data_uri,
+                    });
+                });
+            });
         },
         display: function() {
             Sao.View.Form.LabelDesigner._super.display.call(this);
@@ -197,6 +219,9 @@
             element.qr_error_correction = element.qr_error_correction || 'M';
             element.qr_box_size = Number(element.qr_box_size || 6);
             element.qr_border = Number(element.qr_border || 1);
+            element.image_source = element.image_source || '';
+            element.image_fit = ['contain', 'cover', 'fill'].includes(element.image_fit) ?
+                element.image_fit : 'contain';
             element.value_template = element.value_template || '';
             return element;
         },
@@ -251,6 +276,22 @@
                 'class': 'label-designer-placeholder',
             }).text(
                 `QR ${this._element_display_value(element)}`));
+        },
+        _render_image_preview: function(item, element) {
+            var image_source = element.preview_image_source || element.image_source;
+            if (image_source) {
+                jQuery('<img/>', {
+                    'class': 'label-designer-image',
+                    'src': image_source,
+                    'alt': element.name || 'Image',
+                }).css({
+                    objectFit: element.image_fit == 'fill' ? 'fill' : element.image_fit,
+                }).appendTo(item);
+                return;
+            }
+            item.append(jQuery('<div/>', {
+                'class': 'label-designer-placeholder image-placeholder',
+            }).text(Sao.i18n.gettext('Image')));
         },
         _render_canvas: function() {
             var max_width = Math.max(this.canvas_wrap.width() || 640, 320);
@@ -327,6 +368,8 @@
                     this._render_barcode_placeholder(item, element);
                 } else if (element.type == 'qrcode') {
                     this._render_qrcode_preview(item, element);
+                } else if (element.type == 'image') {
+                    this._render_image_preview(item, element);
                 } else {
                     jQuery('<div/>', {
                         'class': 'label-designer-markdown',
@@ -372,6 +415,8 @@
                 ['border_width', 'Border Width'],
                 ['value_template', 'Display Value'],
                 ['sample_value', 'Sample'],
+                ['image_source', 'Image Source'],
+                ['image_fit', 'Image Fit'],
                 ['barcode_name', 'Barcode Type'],
                 ['barcode_module_width', 'Barcode Module'],
                 ['barcode_module_height', 'Barcode Height'],
@@ -383,6 +428,10 @@
             fields.forEach(item => {
                 if (item[0] == 'sample_value' &&
                         !['text', 'barcode', 'qrcode'].includes(element.type)) {
+                    return;
+                }
+                if (['image_source', 'image_fit'].includes(item[0]) &&
+                        element.type != 'image') {
                     return;
                 }
                 if (item[0] == 'font_size' &&
@@ -402,7 +451,8 @@
                         element.type != 'text') {
                     return;
                 }
-                if (item[0] == 'value_template' && (element.type == 'line')) {
+                if (item[0] == 'value_template' &&
+                        ['line', 'image'].includes(element.type)) {
                     return;
                 }
                 if (['barcode_name', 'barcode_module_width', 'barcode_module_height',
@@ -417,7 +467,7 @@
                 var row = jQuery('<div/>', {
                     'class': 'label-designer-field',
                 }).appendTo(this.inspector);
-                if (['value_template', 'sample_value'].includes(item[0])) {
+                if (['value_template', 'sample_value', 'image_source'].includes(item[0])) {
                     row.addClass('is-multiline');
                 }
                 if (['x', 'y', 'width', 'height', 'font_size', 'padding_x', 'padding_y',
@@ -439,6 +489,16 @@
                         .append(SUPPORTED_BARCODES.map(item =>
                             jQuery('<option/>', {'value': item[0]}).text(item[1])))
                         .val(normalize_barcode_name(element.barcode_name))
+                        .appendTo(row);
+                } else if (item[0] == 'image_fit') {
+                    input = jQuery('<select/>', {'class': 'form-control input-sm'})
+                        .append([
+                            ['contain', 'Contain'],
+                            ['cover', 'Cover'],
+                            ['fill', 'Fill'],
+                        ].map(item =>
+                            jQuery('<option/>', {'value': item[0]}).text(item[1])))
+                        .val(element.image_fit || 'contain')
                         .appendTo(row);
                 } else if (item[0] == 'text_align') {
                     input = jQuery('<select/>', {'class': 'form-control input-sm'})
@@ -473,11 +533,37 @@
                             element.border_color : '#111111',
                     }).appendTo(row);
                 } else {
-                    if (['value_template', 'sample_value'].includes(item[0])) {
+                    if (['value_template', 'sample_value', 'image_source'].includes(item[0])) {
                         input = jQuery('<textarea/>', {
                             'class': 'form-control input-sm',
-                            'rows': item[0] == 'value_template' ? 6 : 2,
+                            'rows': item[0] == 'value_template' ? 6 :
+                                (item[0] == 'image_source' ? 3 : 2),
                         }).val(element[item[0]] || '').appendTo(row);
+                        if (item[0] == 'image_source') {
+                            var file_input = jQuery('<input/>', {
+                                'type': 'file',
+                                'accept': 'image/*',
+                                'class': 'label-designer-file-input',
+                            }).appendTo(row);
+                            file_input.on('change', () => {
+                                var file = file_input[0].files && file_input[0].files[0];
+                                if (!file) {
+                                    return;
+                                }
+                                this._read_image_file(file, data_uri => {
+                                    element.image_source = data_uri;
+                                    input.val(element.image_source);
+                                    this._touch();
+                                });
+                            });
+                            jQuery('<div/>', {
+                                'class': 'label-designer-help',
+                                'html': [
+                                    '<strong>Imatge des del registre</strong>: ',
+                                    '`{o.product.label_logo | image}`.',
+                                ].join(''),
+                            }).appendTo(row);
+                        }
                         if (item[0] == 'value_template') {
                             input.addClass('label-designer-value-template');
                             jQuery('<div/>', {
@@ -490,6 +576,9 @@
                                     '<strong>Dades del registre</strong>: ',
                                     '`{o.product.render.rec_name}`, `{o.render.number}`, ',
                                     '`{o.party.render.name}`.',
+                                    '<br/>',
+                                    '<strong>Imatges</strong>: ',
+                                    '`{o.product.label_logo | image}`.',
                                     '<br/>',
                                     '<strong>Condicionals</strong>: ',
                                     '`{% if o.lot %}Lot: {o.lot.render.number}{% endif %}`.',
@@ -758,21 +847,40 @@
             this._save_design();
             this.focus_out();
         },
-        add_element: function(type) {
+        _read_image_file: function(file, callback) {
+            if (!file || this._readonly) {
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = event => {
+                callback(event.target.result || '');
+            };
+            reader.readAsDataURL(file);
+        },
+        add_image_element: function() {
+            if (this._readonly) {
+                return;
+            }
+            this.image_file_input.val('');
+            this.image_file_input.trigger('click');
+        },
+        add_element: function(type, defaults) {
             if (this._readonly) {
                 return;
             }
             var sequence = this.design.elements.length + 1;
-            var element = this._normalize_element({
+            var element = this._normalize_element(Object.assign({
                 name: `${type} ${sequence}`,
                 type: type,
                 x: 2,
                 y: 2 + ((sequence - 1) * 4),
                 width: type == 'qrcode' ? 20 : 30,
-                height: type == 'line' ? 2 : (type == 'barcode' ? 16 : 8),
+                height: type == 'line' ? 2 :
+                    (type == 'barcode' ? 16 : (type == 'image' ? 20 : 8)),
                 value_template: type == 'text' ? 'Text' :
                     (type == 'barcode' ? '{o.render.rec_name}' :
                     (type == 'qrcode' ? '{o.render.rec_name}' : '')),
+                image_fit: 'contain',
                 sample_value: '',
                 vertical_align: 'top',
                 barcode_name: type == 'barcode' ? DEFAULT_BARCODE_NAME : '',
@@ -781,7 +889,7 @@
                 show_border: false,
                 border_width: type == 'line' ? 0.4 : 0.5,
                 border_color: type == 'line' ? '#111111' : '#111111',
-            }, sequence);
+            }, defaults || {}), sequence);
             this.design.elements.push(element);
             this.selected_index = this.design.elements.length - 1;
             this._touch({inspector: true});
