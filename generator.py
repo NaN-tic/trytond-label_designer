@@ -106,6 +106,54 @@ else:  # pragma: no cover
     LabelDesignerHTMLReportMixin = None
 
 
+class _LabelFormattedRecord:
+
+    def __init__(self, record):
+        self._record = record
+        self._cache = {}
+
+    def __getattr__(self, name):
+        if name in self._cache:
+            return self._cache[name]
+        value = self._get_value(name)
+        field = self._record._fields.get(name)
+        if field and field._type in {
+                'many2one', 'one2one', 'reference'} and value:
+            value = _LabelTemplateRecord(value).render
+        self._cache[name] = value
+        return value
+
+    def _get_value(self, name):
+        try:
+            return getattr(self._record, name)
+        except AttributeError:
+            field = self._record._fields.get(name)
+            getter = getattr(field, 'getter', None) if field else None
+            if getter:
+                values = getattr(self._record.__class__, getter)(
+                    [self._record], name)
+                return values.get(self._record.id, '')
+            raise
+
+
+class _LabelTemplateRecord:
+
+    def __init__(self, record):
+        self.raw = record
+        self.render = _LabelFormattedRecord(record)
+
+    def __getattr__(self, name):
+        field = self.raw._fields.get(name)
+        if not field:
+            raise AttributeError(name)
+        value = getattr(self.raw, name)
+        if field._type in {'many2one', 'one2one', 'reference'} and value:
+            return _LabelTemplateRecord(value)
+        if field._type in {'one2many', 'many2many'} and value:
+            return [_LabelTemplateRecord(record) for record in value]
+        return value
+
+
 def resolve_attr(record, path, default=''):
     if not record or not path:
         return default
