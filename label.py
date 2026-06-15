@@ -44,7 +44,7 @@ def _element_states(*types_):
     return {'invisible': ~Eval('type').in_(list(types_))}
 
 
-VALUE_TEMPLATE_TYPES = ('text', 'barcode', 'qrcode')
+VALUE_TEMPLATE_TYPES = ('text', 'barcode', 'qrcode', 'image')
 DESIGN_DEPENDS = [
     'name', 'code', 'source_model', 'action_report', 'width', 'height', 'unit',
     'grid_size', 'background_color', 'preview_record', 'elements',
