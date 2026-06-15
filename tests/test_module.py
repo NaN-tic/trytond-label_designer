@@ -129,10 +129,10 @@ class LabelDesignerTestCase(ModuleTestCase):
                     }],
                 })
 
-        self.assertIn('render_barcode_svg', assets['python'])
-        self.assertIn("render_barcode_svg('gs1_128'", assets['python'])
+        self.assertIn('render_barcode_image', assets['python'])
+        self.assertIn("render_barcode_image('gs1_128'", assets['python'])
         self.assertIn('render_qrcode_svg', assets['python'])
-        self.assertIn('svg {', assets['css'])
+        self.assertIn('.barcode-image {', assets['css'])
 
     def test_generate_ean13_assets(self):
         assets = generate_label_assets({
@@ -158,7 +158,7 @@ class LabelDesignerTestCase(ModuleTestCase):
                     }],
                 })
 
-        self.assertIn("render_barcode_svg('ean13'", assets['python'])
+        self.assertIn("render_barcode_image('ean13'", assets['python'])
 
     def test_generate_ean14_assets(self):
         assets = generate_label_assets({
@@ -183,7 +183,7 @@ class LabelDesignerTestCase(ModuleTestCase):
                     }],
                 })
 
-        self.assertIn("render_barcode_svg('ean14'", assets['python'])
+        self.assertIn("render_barcode_image('ean14'", assets['python'])
 
     @with_transaction()
     def test_render_label_html_preview_record(self):
@@ -344,12 +344,12 @@ class LabelDesignerTestCase(ModuleTestCase):
                         'width': 40,
                         'height': 12,
                         'barcode_name': 'gs1_128',
-                    }],
+                }],
                 })
 
-        self.assertIn("{{ barcode(", html)
-        self.assertIn("| render }}", html)
-        self.assertIn("gs1_128", html)
+        self.assertIn('class="barcode-placeholder-image"', html)
+        self.assertIn('class="barcode-placeholder-value"', html)
+        self.assertIn('(01)12345678901231(10)ABC123', html)
 
     def test_render_label_markup_template_uses_inline_qrcode_image(self):
         html = render_label_markup_template({
@@ -406,7 +406,7 @@ class LabelDesignerTestCase(ModuleTestCase):
                     }],
                 })
 
-        self.assertIn('data:image/svg+xml;base64,', html)
+        self.assertIn('data:image/png;base64,', html)
         self.assertNotIn('src=""', html)
 
     def test_render_label_markup_invalid_ean_does_not_crash(self):
@@ -1083,6 +1083,29 @@ class LabelDesignerTestCase(ModuleTestCase):
         self.assertEqual(
             render_value_template('(01){o.product.box_barcode}', Record()),
             '(01)18437008171996')
+
+    def test_render_value_template_caches_function_field_value(self):
+        calls = []
+
+        class Field:
+            _type = 'char'
+            getter = 'get_next_pallet_number'
+
+        class Record:
+            id = 1
+            _fields = {'next_pallet_number': Field()}
+
+            @classmethod
+            def get_next_pallet_number(cls, records, name):
+                calls.append((len(records), name))
+                return {record.id: 'SSCC-001' for record in records}
+
+        self.assertEqual(
+            render_value_template(
+                '{o.render.next_pallet_number} {o.render.next_pallet_number}',
+                Record()),
+            'SSCC-001 SSCC-001')
+        self.assertEqual(calls, [(1, 'next_pallet_number')])
 
     @with_transaction()
     def test_render_value_template_accepts_gs1_date_filter(self):
