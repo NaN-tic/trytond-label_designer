@@ -433,11 +433,12 @@ class LabelTemplateElement(sequence_ordered(), ModelSQL, ModelView):
         '_parent_template.preview_record')
     def apply_preview_sample_value(self):
         record = None
-        if getattr(self, 'template', None):
+        template = getattr(self, 'template', None)
+        if template:
+            source_model = getattr(template, 'source_model', None)
             record = _resolve_reference_record(
-                getattr(self.template, 'preview_record', None),
-                (self.template.source_model.name
-                    if self.template.source_model else None))
+                getattr(template, 'preview_record', None),
+                source_model.name if source_model else None)
         if not record:
             return
         if self.type == 'line':
