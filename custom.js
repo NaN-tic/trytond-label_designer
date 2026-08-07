@@ -71,6 +71,7 @@
             this.dragging = null;
             this.guides = [];
             this.scale = 1;
+            this.zoom = 1;
 
             this.el = jQuery('<div/>', {'class': this.class_});
             this.toolbar = jQuery('<div/>', {
@@ -100,6 +101,27 @@
                 'type': 'button',
             }).text(Sao.i18n.gettext('Delete')).click(() => this.delete_selected())
                 .appendTo(this.toolbar);
+            this.zoom_controls = jQuery('<div/>', {
+                'class': 'label-designer-zoom-controls',
+            }).appendTo(this.toolbar);
+            jQuery('<button/>', {
+                'class': 'btn btn-default btn-sm',
+                'type': 'button',
+            }).text('-').click(() => this._change_zoom(-0.1))
+                .appendTo(this.zoom_controls);
+            this.zoom_label = jQuery('<span/>', {
+                'class': 'label-designer-zoom-label',
+            }).appendTo(this.zoom_controls);
+            jQuery('<button/>', {
+                'class': 'btn btn-default btn-sm',
+                'type': 'button',
+            }).text('100%').click(() => this._set_zoom(1))
+                .appendTo(this.zoom_controls);
+            jQuery('<button/>', {
+                'class': 'btn btn-default btn-sm',
+                'type': 'button',
+            }).text('+').click(() => this._change_zoom(0.1))
+                .appendTo(this.zoom_controls);
 
             this.layout = jQuery('<div/>', {
                 'class': 'label-designer-layout',
@@ -313,8 +335,9 @@
             }).text(Sao.i18n.gettext('Image')));
         },
         _render_canvas: function() {
-            var max_width = Math.max(this.canvas_wrap.width() || 640, 320);
-            this.scale = Math.min(max_width / this.design.width, 6);
+            var fit_scale = this._fit_scale();
+            this.scale = Math.min(Math.max(fit_scale * this.zoom, 0.2), 8);
+            this._update_zoom_label(fit_scale);
             this.canvas.empty();
             this.canvas.css({
                 width: `${this.design.width * this.scale}px`,
@@ -408,6 +431,27 @@
                 this.selected_index = null;
                 this.render();
             });
+        },
+        _fit_scale: function() {
+            var max_width = Math.max(this.canvas_wrap.width() || 640, 320);
+            return Math.min(max_width / this.design.width, 6);
+        },
+        _update_zoom_label: function(fit_scale) {
+            if (!this.zoom_label) {
+                return;
+            }
+            var percentage = Math.round(this.scale * 100);
+            var fit_percentage = Math.round(fit_scale * 100);
+            this.zoom_label.text(`${percentage}%`);
+            this.zoom_label.attr('title', `Fit ${fit_percentage}%`);
+        },
+        _set_zoom: function(zoom) {
+            this.zoom = Math.min(Math.max(zoom, 0.2), 4);
+            this._render_canvas();
+        },
+        _change_zoom: function(delta) {
+            var next_zoom = Math.round((this.zoom + delta) * 10) / 10;
+            this._set_zoom(next_zoom);
         },
         _render_inspector: function() {
             this.inspector.empty();
