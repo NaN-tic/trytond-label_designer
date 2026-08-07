@@ -44,6 +44,7 @@ DEFAULT_SAMPLE_BY_TYPE = {
 SUPPORTED_BARCODES = {'ean13', 'ean14', 'gs1_128'}
 DEFAULT_BARCODE_NAME = 'gs1_128'
 NATIVE_TEXT_BARCODES = {'ean13', 'ean14'}
+SUPPORTED_ROTATIONS = {'none', '90', '180', '270'}
 GS1_FIXED_AI_LENGTHS = {
     '00': 18,
     '01': 14,
@@ -343,6 +344,21 @@ def _image_object_fit(element):
     if fit == 'cover':
         return 'cover'
     return 'contain'
+
+
+def _element_rotation(element):
+    rotation = element.get('rotation')
+    if rotation in SUPPORTED_ROTATIONS:
+        return rotation
+    return 'none'
+
+
+def _rotation_degrees(rotation):
+    return {
+        '90': '-90deg',
+        '180': '180deg',
+        '270': '90deg',
+    }.get(rotation, '0deg')
 
 
 def _pdf_text(value):
@@ -652,6 +668,7 @@ def _element_css(element, unit, selector):
         'center': 'center',
         'right': 'flex-end',
     }.get(element.get('text_align'), 'flex-start')
+    rotation = _element_rotation(element)
     vertical_align = {
         'top': 'top',
         'center': 'middle',
@@ -671,10 +688,13 @@ def _element_css(element, unit, selector):
             float(element.get('border_width') or 0) > 0
             or (element.get('border_color') not in (None, '', 'transparent')))
     if element['type'] == 'text':
-        lines.append('  display: table;')
+        lines.append('  display: block;' if rotation != 'none' else '  display: table;')
     elif element['type'] != 'line':
-        lines.append('  display: flex;')
-        lines.append('  align-items: flex-start;')
+        if element['type'] == 'barcode' and rotation != 'none':
+            lines.append('  display: block;')
+        else:
+            lines.append('  display: flex;')
+            lines.append('  align-items: flex-start;')
     else:
         lines.append('  display: block;')
     if element['type'] == 'line':
@@ -706,13 +726,46 @@ def _element_css(element, unit, selector):
             ])
     lines.append('}')
     if element['type'] == 'text':
-        lines.extend([
-            f'.{selector} .label-markdown {{',
-            '  display: table-cell;',
-            f'  vertical-align: {vertical_align};',
-            f'  text-align: {element.get("text_align") or "left"};',
-            '}',
-        ])
+        if rotation == 'none':
+            lines.extend([
+                f'.{selector} .label-markdown {{',
+                '  display: table-cell;',
+                f'  vertical-align: {vertical_align};',
+                f'  text-align: {element.get("text_align") or "left"};',
+                '}',
+            ])
+        else:
+            width = (
+                element.get('height', 0)
+                if rotation in {'90', '270'}
+                else element.get('width', 0))
+            height = (
+                element.get('width', 0)
+                if rotation in {'90', '270'}
+                else element.get('height', 0))
+            lines.extend([
+                f'.{selector} .label-rotatable {{',
+                '  position: absolute;',
+                '  left: 50%;',
+                '  top: 50%;',
+                f'  width: {_unit_value(width, unit)};',
+                f'  height: {_unit_value(height, unit)};',
+                f'  transform: translate(-50%, -50%) rotate({_rotation_degrees(rotation)});',
+                '  transform-origin: center center;',
+                '  display: flex;',
+                '  flex-direction: column;',
+                '  overflow: hidden;',
+                '  justify-content: %s;' % {
+                    'top': 'flex-start',
+                    'center': 'center',
+                    'bottom': 'flex-end',
+                }.get(element.get('vertical_align'), 'flex-start'),
+                '}',
+                f'.{selector} .label-markdown {{',
+                '  width: 100%;',
+                f'  text-align: {element.get("text_align") or "left"};',
+                '}',
+            ])
     if element['type'] in {'qrcode', 'image'}:
         lines.extend([
             f'.{selector} svg {{',
@@ -728,6 +781,27 @@ def _element_css(element, unit, selector):
             '}',
         ])
     if element['type'] == 'barcode':
+        if rotation != 'none':
+            width = (
+                element.get('height', 0)
+                if rotation in {'90', '270'}
+                else element.get('width', 0))
+            height = (
+                element.get('width', 0)
+                if rotation in {'90', '270'}
+                else element.get('height', 0))
+            lines.extend([
+                f'.{selector} .label-rotatable {{',
+                '  position: absolute;',
+                '  left: 50%;',
+                '  top: 50%;',
+                f'  width: {_unit_value(width, unit)};',
+                f'  height: {_unit_value(height, unit)};',
+                f'  transform: translate(-50%, -50%) rotate({_rotation_degrees(rotation)});',
+                '  transform-origin: center center;',
+                '  overflow: hidden;',
+                '}',
+            ])
         lines.extend([
             f'.{selector} .barcode-placeholder-image {{',
             '  width: 100%;',
@@ -843,7 +917,8 @@ def _python_element(element, selector):
                 _safe_string(_element_text(element)),
             ))
     elif element['type'] == 'barcode':
-        return (
+        rotation = _element_rotation(element)
+        barcode_markup = (
             "div(div(img(src=render_barcode_image(%s, "
             "render_value_template(%s, record, fallback=%s), "
             "color=%s, module_width=%s, module_height=%s, quiet_zone=%s, "
@@ -852,7 +927,7 @@ def _python_element(element, selector):
             "cls='barcode-placeholder-bars'), "
             "div(barcode_display_text(%s, render_value_template(%s, record, "
             "fallback=%s)), cls='barcode-placeholder-value'), "
-            "cls='label-designer-placeholder barcode-placeholder label-element %s')"
+            "cls='label-designer-placeholder barcode-placeholder')"
             % (
                 _safe_string(_barcode_name(element)),
                 _safe_string(element.get('value_template')),
@@ -866,8 +941,11 @@ def _python_element(element, selector):
                 _safe_string(_barcode_name(element)),
                 _safe_string(element.get('value_template')),
                 _safe_string(_barcode_sample(element)),
-                selector,
             ))
+        if rotation != 'none':
+            barcode_markup = f"div({barcode_markup}, cls='label-rotatable')"
+        return (
+            f"div({barcode_markup}, cls='label-element {selector}')")
     elif element['type'] == 'qrcode':
         return (
             "div(raw(render_qrcode_svg(render_value_template(%s, record, "
@@ -894,8 +972,13 @@ def _python_element(element, selector):
     else:
         text = None
 
+    rotation = _element_rotation(element)
     if text is None:
         return f"div(cls='label-element {selector}')"
+    if rotation != 'none':
+        return (
+            f"div(div({text}, cls='label-rotatable'), "
+            f"cls='label-element {selector}')")
     return f"div({text}, cls='label-element {selector}')"
 
 
@@ -981,14 +1064,16 @@ def generate_label_assets(design):
         elif element['type'] == 'barcode':
             text = escape(str(_barcode_display_text(element)))
             image_src = escape(_image(element), quote=True)
-            html_lines.append(
-                f'    <div class="label-element {selector}">'
+            barcode_html = (
                 f'<div class="label-designer-placeholder barcode-placeholder">'
                 f'<div class="barcode-placeholder-bars">'
                 f'<img class="barcode-placeholder-image" src="{image_src}"/></div>'
                 f'<div class="barcode-placeholder-value">{text}</div>'
-                f'</div>'
                 f'</div>')
+            if _element_rotation(element) != 'none':
+                barcode_html = f'<div class="label-rotatable">{barcode_html}</div>'
+            html_lines.append(
+                f'    <div class="label-element {selector}">{barcode_html}</div>')
         elif element['type'] == 'qrcode':
             html_lines.append(
                 f'    <div class="label-element {selector}">{_svg_value(element)}</div>')
@@ -999,8 +1084,12 @@ def generate_label_assets(design):
                 f'<img class="label-image" src="{source}"/></div>')
         else:
             text = render_markdown(str(_element_text(element)))
+            if _element_rotation(element) != 'none':
+                text = f'<div class="label-rotatable"><div class="label-markdown">{text}</div></div>'
+            else:
+                text = f'<div class="label-markdown">{text}</div>'
             html_lines.append(
-                f'    <div class="label-element {selector}"><div class="label-markdown">{text}</div></div>')
+                f'    <div class="label-element {selector}">{text}</div>')
     html_lines.extend([
         '  </div>',
         '</body>',
@@ -1050,21 +1139,27 @@ def _render_label_markup_element(design, element, selector, record=None,
         image_src = escape(_image(element, record), quote=True)
         text = escape(str(_barcode_display_text(element, record)))
         if _barcode_name(element) in NATIVE_TEXT_BARCODES:
-            return (
-                f'  <div class="label-element {selector}">'
+            barcode_html = (
                 f'<div class="label-designer-placeholder barcode-placeholder native-text">'
                 f'<div class="barcode-placeholder-bars">'
                 f'{_img_tag(image_src, "barcode-placeholder-image")}</div>'
-                f'</div>'
                 f'</div>')
-        return (
-            f'  <div class="label-element {selector}">'
+            if _element_rotation(element) != 'none':
+                barcode_html = f'<div class="label-rotatable">{barcode_html}</div>'
+            return (
+                f'  <div class="label-element {selector}">'
+                f'{barcode_html}</div>')
+        barcode_html = (
             f'<div class="label-designer-placeholder barcode-placeholder">'
             f'<div class="barcode-placeholder-bars">'
             f'{_img_tag(image_src, "barcode-placeholder-image")}</div>'
             f'<div class="barcode-placeholder-value">{text}</div>'
-            f'</div>'
             f'</div>')
+        if _element_rotation(element) != 'none':
+            barcode_html = f'<div class="label-rotatable">{barcode_html}</div>'
+        return (
+            f'  <div class="label-element {selector}">'
+            f'{barcode_html}</div>')
     if element['type'] == 'qrcode':
         image_src = _svg_data_uri(_svg_value(element, record))
         image_class = 'qrcode-image' if template else 'label-designer-qrcode-image'
@@ -1078,9 +1173,13 @@ def _render_label_markup_element(design, element, selector, record=None,
             f'  <div class="label-element {selector}">'
             f'{_img_tag(source, image_class)}</div>')
     text = render_markdown(str(_element_text(element, record)))
+    if _element_rotation(element) != 'none':
+        text = f'<div class="label-rotatable"><div class="label-markdown">{text}</div></div>'
+    else:
+        text = f'<div class="label-markdown">{text}</div>'
     return (
         f'  <div class="label-element {selector}">'
-        f'<div class="label-markdown">{text}</div></div>')
+        f'{text}</div>')
 
 
 def _render_label_markup(design, record=None, template=False):
@@ -1128,6 +1227,9 @@ def render_label_css(design):
         '  white-space: normal;',
         '  overflow-wrap: anywhere;',
         '  line-height: 1;',
+        '}',
+        '.label-rotatable {',
+        '  box-sizing: border-box;',
         '}',
         '.label-markdown > * {',
         '  margin: 0;',
