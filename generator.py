@@ -361,6 +361,21 @@ def _rotation_degrees(rotation):
     }.get(rotation, '0deg')
 
 
+def _text_vertical_position(vertical_align):
+    if vertical_align == 'center':
+        return [
+            '  top: 50%;',
+            '  transform: translateY(-50%);',
+        ]
+    if vertical_align == 'bottom':
+        return [
+            '  bottom: 0;',
+        ]
+    return [
+        '  top: 0;',
+    ]
+
+
 def _barcode_text_size(element, unit):
     font_size = max(float(element.get('barcode_font_size') or 8.0), 1.0)
     line_height = max(font_size * 1.1, 1.0)
@@ -678,11 +693,6 @@ def _element_css(element, unit, selector):
         'right': 'flex-end',
     }.get(element.get('text_align'), 'flex-start')
     rotation = _element_rotation(element)
-    vertical_align = {
-        'top': 'top',
-        'center': 'middle',
-        'bottom': 'bottom',
-    }.get(element.get('vertical_align'), 'top')
     lines = [
         f'.{selector} {{',
         '  position: absolute;',
@@ -736,13 +746,15 @@ def _element_css(element, unit, selector):
     lines.append('}')
     if element['type'] == 'text':
         if rotation == 'none':
+            lines.append(f'.{selector} .label-markdown {{')
             lines.extend([
-                f'.{selector} .label-markdown {{',
-                '  display: table-cell;',
-                f'  vertical-align: {vertical_align};',
+                '  position: absolute;',
+                '  left: 0;',
+                '  right: 0;',
                 f'  text-align: {element.get("text_align") or "left"};',
-                '}',
             ])
+            lines.extend(_text_vertical_position(element.get('vertical_align')))
+            lines.append('}')
         else:
             width = (
                 element.get('height', 0)
