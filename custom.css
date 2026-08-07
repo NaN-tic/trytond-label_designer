@@ -16,6 +16,22 @@
     flex-wrap: wrap;
     gap: 6px;
     margin-bottom: 10px;
+    align-items: center;
+}
+
+.label-designer-zoom-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.label-designer-zoom-label {
+    min-width: 52px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #5e533f;
 }
 
 .label-designer-layout {
