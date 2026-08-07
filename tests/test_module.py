@@ -271,7 +271,8 @@ class LabelDesignerTestCase(ModuleTestCase):
         self.assertIn('.barcode-placeholder {', css)
         self.assertIn('.barcode-placeholder-bars {', css)
         self.assertIn('.barcode-placeholder-value {', css)
-        self.assertIn('font-size: inherit;', css)
+        self.assertIn('font-size: 8mm;', css)
+        self.assertIn('line-height: 8.8mm;', css)
 
     def test_render_label_css_rotation_layout(self):
         css = render_label_css({
