@@ -186,6 +186,25 @@
             this.design.background_color = this._record_field_value(
                 'background_color', this.design.background_color || '#ffffff');
         },
+        _parse_design_value: function(value) {
+            var design;
+            try {
+                design = value ? JSON.parse(value) : {};
+            } catch (err) {
+                design = {};
+            }
+            design.width = Number(this._record_field_value('width', design.width || 100));
+            design.height = Number(this._record_field_value('height', design.height || 50));
+            design.unit = this._record_field_value('unit', design.unit || 'mm');
+            design.grid_size = Number(
+                this._record_field_value('grid_size', design.grid_size || 2));
+            design.background_color = this._record_field_value(
+                'background_color', design.background_color || '#ffffff');
+            design.elements = Array.isArray(design.elements) ? design.elements : [];
+            design.elements = design.elements.map((element, index) =>
+                this._normalize_element(element, index + 1));
+            return design;
+        },
         _normalize_element: function(element, sequence) {
             element = Object.assign({}, element || {});
             element.sequence = Number(element.sequence || sequence || 1);
@@ -923,7 +942,10 @@
         },
         get modified() {
             if (this.record && this.field) {
-                return (this.field.get_client(this.record) || '') != this.get_value();
+                var current = JSON.stringify(this.design || this._load_design());
+                var stored = JSON.stringify(this._parse_design_value(
+                    this.field.get_client(this.record) || ''));
+                return stored != current;
             }
             return false;
         },
@@ -934,7 +956,7 @@
             return JSON.stringify(this.design, null, 2);
         },
         set_value: function() {
-            if (this.record && this.field) {
+            if (this.record && this.field && this.modified) {
                 this.field.set_client(this.record, this.get_value());
             }
         },
