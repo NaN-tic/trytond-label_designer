@@ -273,6 +273,38 @@ class LabelDesignerTestCase(ModuleTestCase):
         self.assertIn('.barcode-placeholder-value {', css)
         self.assertIn('font-size: inherit;', css)
 
+    def test_render_label_css_rotation_layout(self):
+        css = render_label_css({
+                'width': 80,
+                'height': 40,
+                'unit': 'mm',
+                'elements': [{
+                        'name': 'Rotated Text',
+                        'type': 'text',
+                        'sample_value': 'LOT',
+                        'x': 2,
+                        'y': 2,
+                        'width': 18,
+                        'height': 8,
+                        'rotation': '180',
+                    }, {
+                        'name': 'Rotated Barcode',
+                        'type': 'barcode',
+                        'sample_value': '(01)12345678901231',
+                        'x': 24,
+                        'y': 2,
+                        'width': 20,
+                        'height': 10,
+                        'rotation': '270',
+                        'barcode_name': 'gs1_128',
+                    }],
+                })
+
+        self.assertIn('rotate(180deg);', css)
+        self.assertIn('rotate(90deg);', css)
+        self.assertIn('width: 10mm;', css)
+        self.assertIn('height: 20mm;', css)
+
     def test_gs1_human_value_adds_ai_parentheses(self):
         self.assertEqual(
             _gs1_human_value('01184370081719961526081010251110'),
@@ -322,6 +354,37 @@ class LabelDesignerTestCase(ModuleTestCase):
         self.assertIn('class="barcode-placeholder-image"', html)
         self.assertIn('class="barcode-placeholder-value"', html)
         self.assertIn('(01)12345678901231(10)ABC123', html)
+
+    def test_render_label_markup_template_wraps_rotated_elements(self):
+        html = render_label_markup_template({
+                'width': 80,
+                'height': 40,
+                'unit': 'mm',
+                'elements': [{
+                        'name': 'Barcode',
+                        'type': 'barcode',
+                        'sample_value': '(01)12345678901231(10)ABC123',
+                        'x': 2,
+                        'y': 2,
+                        'width': 40,
+                        'height': 12,
+                        'barcode_name': 'gs1_128',
+                        'rotation': '90',
+                }, {
+                        'name': 'Text',
+                        'type': 'text',
+                        'sample_value': 'Hello',
+                        'x': 2,
+                        'y': 18,
+                        'width': 30,
+                        'height': 8,
+                        'rotation': '270',
+                }],
+                })
+
+        self.assertIn('class="label-rotatable"', html)
+        self.assertIn('barcode-placeholder-value', html)
+        self.assertIn('label-markdown', html)
 
     def test_render_label_markup_template_uses_inline_qrcode_image(self):
         html = render_label_markup_template({

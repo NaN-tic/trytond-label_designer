@@ -21,6 +21,7 @@ SUPPORTED_BARCODES = {
 }
 DEFAULT_BARCODE_NAME = 'gs1_128'
 SUPPORTED_IMAGE_FITS = {'contain', 'cover', 'fill'}
+SUPPORTED_ROTATIONS = {'none', '90', '180', '270'}
 
 
 def _resolve_reference_record(value, model_name=None):
@@ -278,6 +279,10 @@ class LabelTemplate(ModelSQL, ModelView):
                 'font_size': float(element.get('font_size') or 3),
                 'text_align': element.get('text_align') or 'left',
                 'vertical_align': element.get('vertical_align') or 'top',
+                'rotation': (
+                    element.get('rotation')
+                    if element.get('rotation') in SUPPORTED_ROTATIONS
+                    else 'none'),
                 'color': element.get('color') or '#111111',
                 'background_color': (
                     element.get('background_color') or 'transparent'),
@@ -388,6 +393,12 @@ class LabelTemplateElement(sequence_ordered(), ModelSQL, ModelView):
             ('center', 'Center'),
             ('bottom', 'Bottom'),
             ], 'Vertical Align', states=_element_states('text'))
+    rotation = fields.Selection([
+            ('none', 'None'),
+            ('90', '90°'),
+            ('180', '180°'),
+            ('270', '270°'),
+            ], 'Rotation', states=_element_states('text', 'barcode'))
     color = fields.Char('Text Color',
         states=_element_states('text'))
     background_color = fields.Char('Fill Color',
@@ -483,6 +494,10 @@ class LabelTemplateElement(sequence_ordered(), ModelSQL, ModelView):
         return 'top'
 
     @staticmethod
+    def default_rotation():
+        return 'none'
+
+    @staticmethod
     def default_color():
         return '#111111'
 
@@ -569,6 +584,10 @@ class LabelTemplateElement(sequence_ordered(), ModelSQL, ModelView):
             'font_size': self.font_size,
             'text_align': self.text_align,
             'vertical_align': self.vertical_align,
+            'rotation': (
+                self.rotation
+                if self.rotation in SUPPORTED_ROTATIONS
+                else 'none'),
             'color': self.color,
             'background_color': self.background_color,
             'padding_x': self.padding_x,

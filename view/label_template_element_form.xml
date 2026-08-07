@@ -29,6 +29,8 @@
     <field name="text_align"/>
     <label name="vertical_align"/>
     <field name="vertical_align"/>
+    <label name="rotation"/>
+    <field name="rotation"/>
     <label name="color"/>
     <field name="color"/>
     <label name="background_color"/>

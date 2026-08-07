@@ -9,6 +9,12 @@
     ];
     var DEFAULT_BARCODE_NAME = 'gs1_128';
     var NATIVE_TEXT_BARCODES = ['ean13', 'ean14'];
+    var SUPPORTED_ROTATIONS = [
+        ['none', 'None'],
+        ['90', '90°'],
+        ['180', '180°'],
+        ['270', '270°'],
+    ];
 
     function normalize_barcode_name(value) {
         if (SUPPORTED_BARCODES.some(item => item[0] == value)) {
@@ -24,6 +30,21 @@
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
+    }
+
+    function normalize_rotation(value) {
+        if (SUPPORTED_ROTATIONS.some(item => item[0] == value)) {
+            return value;
+        }
+        return 'none';
+    }
+
+    function rotation_degrees(value) {
+        return {
+            '90': '-90deg',
+            '180': '180deg',
+            '270': '90deg',
+        }[normalize_rotation(value)] || '0deg';
     }
 
     function render_markdown_html(value) {
@@ -239,6 +260,7 @@
             element.font_size = Number(element.font_size || 3);
             element.text_align = element.text_align || 'left';
             element.vertical_align = element.vertical_align || 'top';
+            element.rotation = normalize_rotation(element.rotation);
             element.color = element.color || '#111111';
             element.background_color = element.background_color || 'transparent';
             element.padding_x = Number(element.padding_x || 0);
@@ -303,6 +325,7 @@
                 jQuery('<div/>', {'class': 'barcode-placeholder-value'})
                     .text(value).appendTo(placeholder);
             }
+            placeholder.css(this._rotation_css(element));
         },
         _render_qrcode_preview: function(item, element) {
             if (element.preview_image) {
@@ -417,6 +440,7 @@
                         'class': 'label-designer-markdown',
                     }).html(render_markdown_html(
                         this._element_display_value(element, element.name)))
+                        .css(this._rotation_css(element))
                         .appendTo(item);
                 }
                 item.on('mousedown', event => this._start_drag(event, index));
@@ -471,6 +495,7 @@
                 ['font_size', 'Font Size'],
                 ['text_align', 'Text Align'],
                 ['vertical_align', 'Vertical Align'],
+                ['rotation', 'Rotation'],
                 ['padding_x', 'Padding Horizontal'],
                 ['padding_y', 'Padding Vertical'],
                 ['show_border', 'Show Border'],
@@ -504,6 +529,10 @@
                 if (['text_align', 'vertical_align', 'border_color',
                         'border_width'].includes(item[0]) &&
                         element.type != 'text') {
+                    return;
+                }
+                if (item[0] == 'rotation' &&
+                        !['text', 'barcode'].includes(element.type)) {
                     return;
                 }
                 if (['padding_x', 'padding_y'].includes(item[0]) &&
@@ -582,6 +611,12 @@
                         ].map(item =>
                             jQuery('<option/>', {'value': item[0]}).text(item[1])))
                         .val(element.vertical_align || 'top')
+                        .appendTo(row);
+                } else if (item[0] == 'rotation') {
+                    input = jQuery('<select/>', {'class': 'form-control input-sm'})
+                        .append(SUPPORTED_ROTATIONS.map(item =>
+                            jQuery('<option/>', {'value': item[0]}).text(item[1])))
+                        .val(normalize_rotation(element.rotation))
                         .appendTo(row);
                 } else if (item[0] == 'show_border') {
                     input = jQuery('<input/>', {
@@ -702,6 +737,41 @@
                     input.on('change blur', () => update_value(true));
                 }
             });
+        },
+        _rotation_css: function(element) {
+            var rotation = normalize_rotation(element.rotation);
+            if (rotation == 'none') {
+                return {};
+            }
+            var width = ['90', '270'].includes(rotation) ?
+                Math.max(element.height * this.scale, 1) :
+                Math.max(element.width * this.scale, 1);
+            var height = ['90', '270'].includes(rotation) ?
+                Math.max(element.width * this.scale, 1) :
+                Math.max(element.height * this.scale, 1);
+            var css = {
+                position: 'absolute',
+                left: '50%',
+                top: '50%',
+                width: `${width}px`,
+                height: `${height}px`,
+                transform: `translate(-50%, -50%) rotate(${rotation_degrees(rotation)})`,
+                transformOrigin: 'center center',
+                overflow: 'hidden',
+            };
+            if (element.type == 'text') {
+                Object.assign(css, {
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: {
+                        top: 'flex-start',
+                        center: 'center',
+                        bottom: 'flex-end',
+                    }[element.vertical_align] || 'flex-start',
+                    textAlign: element.text_align || 'left',
+                });
+            }
+            return css;
         },
         _start_drag: function(event, index) {
             if (this._readonly) {
@@ -946,6 +1016,7 @@
                 image_fit: 'contain',
                 sample_value: '',
                 vertical_align: 'top',
+                rotation: 'none',
                 barcode_name: type == 'barcode' ? DEFAULT_BARCODE_NAME : '',
                 padding_x: 0,
                 padding_y: 0,
