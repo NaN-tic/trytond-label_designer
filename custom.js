@@ -323,9 +323,19 @@
             }
             if (!NATIVE_TEXT_BARCODES.includes(barcode_name)) {
                 jQuery('<div/>', {'class': 'barcode-placeholder-value'})
+                    .css(this._barcode_text_css(element))
                     .text(value).appendTo(placeholder);
             }
             placeholder.css(this._rotation_css(element));
+        },
+        _barcode_text_css: function(element) {
+            var fontSize = Math.max(
+                Number(element.barcode_font_size || 8) * this.scale,
+                1);
+            return {
+                fontSize: `${fontSize}px`,
+                lineHeight: `${Math.max(fontSize * 1.1, 1)}px`,
+            };
         },
         _render_qrcode_preview: function(item, element) {
             if (element.preview_image) {

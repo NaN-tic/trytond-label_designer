@@ -361,6 +361,15 @@ def _rotation_degrees(rotation):
     }.get(rotation, '0deg')
 
 
+def _barcode_text_size(element, unit):
+    font_size = max(float(element.get('barcode_font_size') or 8.0), 1.0)
+    line_height = max(font_size * 1.1, 1.0)
+    return {
+        'font_size': _unit_value(font_size, unit),
+        'line_height': _unit_value(line_height, unit),
+    }
+
+
 def _pdf_text(value):
     value = value or ''
     value = re.sub(r'(?i)<br\s*/?>', '\n', str(value))
@@ -781,6 +790,7 @@ def _element_css(element, unit, selector):
             '}',
         ])
     if element['type'] == 'barcode':
+        barcode_text = _barcode_text_size(element, unit)
         if rotation != 'none':
             width = (
                 element.get('height', 0)
@@ -811,14 +821,14 @@ def _element_css(element, unit, selector):
             '  image-rendering: crisp-edges;',
             '  image-rendering: pixelated;',
             '}',
-            f'.{selector} .barcode-value {{',
+            f'.{selector} .barcode-placeholder-value {{',
             '  position: absolute;',
             '  left: 0;',
             '  right: 0;',
             '  top: 78%;',
             '  height: 22%;',
-            '  font-size: 0.3em;',
-            '  line-height: 1.1;',
+            f'  font-size: {barcode_text["font_size"]};',
+            f'  line-height: {barcode_text["line_height"]};',
             '  letter-spacing: 0;',
             '  text-align: center;',
             '  white-space: nowrap;',
