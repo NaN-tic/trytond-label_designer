@@ -2,6 +2,75 @@
 (function() {
     'use strict';
 
+    // Widget strings are not part of the web client translation catalog.
+    var WIDGET_TRANSLATIONS = {
+        "Text": {"ca": "Text", "es": "Texto"},
+        "Barcode": {"ca": "Codi de barres", "es": "Código de barras"},
+        "Line": {"ca": "Línia", "es": "Línea"},
+        "Image": {"ca": "Imatge", "es": "Imagen"},
+        "Delete": {"ca": "Elimina", "es": "Eliminar"},
+        "Select an element to edit it.": {"ca": "Selecciona un element per editar-lo.", "es": "Selecciona un elemento para editarlo."},
+        "Name": {"ca": "Nom", "es": "Nombre"},
+        "Width": {"ca": "Amplada", "es": "Ancho"},
+        "Height": {"ca": "Alçada", "es": "Alto"},
+        "Font Size": {"ca": "Mida de la lletra", "es": "Tamaño de letra"},
+        "Text Align": {"ca": "Alineació del text", "es": "Alineación del texto"},
+        "Vertical Align": {"ca": "Alineació vertical", "es": "Alineación vertical"},
+        "Rotation": {"ca": "Rotació", "es": "Rotación"},
+        "Padding Horizontal": {"ca": "Marge interior horitzontal", "es": "Margen interior horizontal"},
+        "Padding Vertical": {"ca": "Marge interior vertical", "es": "Margen interior vertical"},
+        "Show Border": {"ca": "Mostra la vora", "es": "Mostrar borde"},
+        "Border Color": {"ca": "Color de la vora", "es": "Color del borde"},
+        "Border Width": {"ca": "Gruix de la vora", "es": "Grosor del borde"},
+        "Content": {"ca": "Contingut", "es": "Contenido"},
+        "Sample": {"ca": "Mostra", "es": "Muestra"},
+        "Image Source": {"ca": "Origen de la imatge", "es": "Origen de la imagen"},
+        "Image Fit": {"ca": "Ajust de la imatge", "es": "Ajuste de la imagen"},
+        "Barcode Type": {"ca": "Tipus de codi de barres", "es": "Tipo de código de barras"},
+        "Barcode Module": {"ca": "Amplada del mòdul", "es": "Ancho del módulo"},
+        "Barcode Height": {"ca": "Alçada de les barres", "es": "Altura de las barras"},
+        "Barcode Quiet Zone": {"ca": "Marge del codi de barres", "es": "Margen del código de barras"},
+        "Barcode Font Size": {"ca": "Mida de la lletra del codi", "es": "Tamaño de letra del código"},
+        "Barcode Text Distance": {"ca": "Distància del text al codi", "es": "Distancia del texto al código"},
+        "QR ECC": {"ca": "Correcció d’errors QR", "es": "Corrección de errores QR"},
+        "None": {"ca": "Cap", "es": "Ninguna"},
+        "Contain": {"ca": "Encaixa", "es": "Encajar"},
+        "Cover": {"ca": "Cobreix", "es": "Cubrir"},
+        "Fill": {"ca": "Omple", "es": "Rellenar"},
+        "Left": {"ca": "Esquerra", "es": "Izquierda"},
+        "Center": {"ca": "Centre", "es": "Centro"},
+        "Right": {"ca": "Dreta", "es": "Derecha"},
+        "Top": {"ca": "Dalt", "es": "Arriba"},
+        "Bottom": {"ca": "Baix", "es": "Abajo"},
+        "Label data": {"ca": "Dada de l’etiqueta", "es": "Dato de la etiqueta"},
+        "Choose data…": {"ca": "Escull una dada…", "es": "Escoge un dato…"},
+        "Insert data": {"ca": "Insereix dada", "es": "Insertar dato"},
+        "Replace content": {"ca": "Substitueix contingut", "es": "Sustituir contenido"},
+        "Replace all content with the selected data": {"ca": "Substitueix tot el contingut per la dada seleccionada", "es": "Sustituir todo el contenido por el dato seleccionado"},
+        "Advanced expressions": {"ca": "Expressions avançades", "es": "Expresiones avanzadas"},
+        "Custom expression": {"ca": "Expressió personalitzada", "es": "Expresión personalizada"},
+        "Save as expression": {"ca": "Desa com a expressió", "es": "Guardar como expresión"},
+        "Save all content as a reusable expression": {"ca": "Desa tot el contingut com una expressió reutilitzable", "es": "Guardar todo el contenido como una expresión reutilizable"},
+        "Data used: ": {"ca": "Dades utilitzades: ", "es": "Datos utilizados: "},
+        "No catalog data. You can insert data or replace the content.": {"ca": "Sense dades del catàleg. Pots inserir-ne una o substituir el contingut.", "es": "Sin datos del catálogo. Puedes insertar un dato o sustituir el contenido."},
+        "Insert data at the cursor or replace all content. Custom expressions are preserved; enable advanced mode to edit them.": {"ca": "Insereix una dada al cursor o substitueix tot el contingut. Les expressions personalitzades es conserven; activa el mode avançat per editar-les.", "es": "Inserta un dato en el cursor o sustituye todo el contenido. Las expresiones personalizadas se conservan; activa el modo avanzado para editarlas."},
+        "Image from record": {"ca": "Imatge des del registre", "es": "Imagen del registro"},
+        "Record data": {"ca": "Dades del registre", "es": "Datos del registro"},
+        "Images": {"ca": "Imatges", "es": "Imágenes"},
+        "Conditionals": {"ca": "Condicionals", "es": "Condicionales"},
+        "GS1 format": {"ca": "Format GS1", "es": "Formato GS1"},
+        "Print date/time": {"ca": "Data/hora impressió", "es": "Fecha/hora de impresión"},
+        "for dates `YYMMDD`.": {"ca": "per dates `YYMMDD`.", "es": "para fechas `YYMMDD`."},
+        "`# Title`, `## Subtitle`, `**bold**`, `*italic*`, ": {"ca": "`# Títol`, `## Subtítol`, `**negreta**`, `*cursiva*`, ", "es": "`# Título`, `## Subtítulo`, `**negrita**`, `*cursiva*`, "},
+        "`- list`, `` `code` ``, line breaks and paragraphs.": {"ca": "`- llista`, `` `codi` ``, salts de línia i paràgrafs.", "es": "`- lista`, `` `código` ``, saltos de línea y párrafos."}
+    };
+
+    function widget_gettext(message) {
+        var language = (Sao.i18n.getlang() || "en").split(/[-_]/)[0];
+        var translations = WIDGET_TRANSLATIONS[message];
+        return translations && translations[language] || message;
+    }
+
     var SUPPORTED_BARCODES = [
         ['ean13', 'EAN-13'],
         ['ean14', 'EAN-14'],
@@ -118,7 +187,7 @@
                 jQuery('<button/>', {
                     'class': 'btn btn-default btn-sm',
                     'type': 'button',
-                }).text(item[1]).click(() => {
+                }).text(widget_gettext(item[1])).click(() => {
                     if (item[0] == 'image') {
                         this.add_image_element();
                     } else {
@@ -130,7 +199,7 @@
             jQuery('<button/>', {
                 'class': 'btn btn-default btn-sm',
                 'type': 'button',
-            }).text(Sao.i18n.gettext('Delete')).click(() => this.delete_selected())
+            }).text(widget_gettext('Delete')).click(() => this.delete_selected())
                 .appendTo(this.toolbar);
             this.zoom_controls = jQuery('<div/>', {
                 'class': 'label-designer-zoom-controls',
@@ -180,7 +249,7 @@
                     this.image_file_input[0].files[0];
                 this._read_image_file(file, data_uri => {
                     this.add_element('image', {
-                        name: file.name || 'Image',
+                        name: file.name || widget_gettext('Image'),
                         image_source: data_uri,
                     });
                 });
@@ -386,7 +455,7 @@
             }
             item.append(jQuery('<div/>', {
                 'class': 'label-designer-placeholder image-placeholder',
-            }).text(Sao.i18n.gettext('Image')));
+            }).text(widget_gettext('Image')));
         },
         _render_canvas: function() {
             var fit_scale = this._fit_scale();
@@ -512,7 +581,7 @@
             this.inspector.empty();
             if (this.selected_index === null || !this.design.elements[this.selected_index]) {
                 jQuery('<div/>', {'class': 'text-muted'})
-                    .text(Sao.i18n.gettext('Select an element to edit it.'))
+                    .text(widget_gettext('Select an element to edit it.'))
                     .appendTo(this.inspector);
                 return;
             }
@@ -532,7 +601,7 @@
                 ['show_border', 'Show Border'],
                 ['border_color', 'Border Color'],
                 ['border_width', 'Border Width'],
-                ['value_template', 'Contingut'],
+                ['value_template', 'Content'],
                 ['sample_value', 'Sample'],
                 ['image_source', 'Image Source'],
                 ['image_fit', 'Image Fit'],
@@ -605,12 +674,12 @@
                 }
                 jQuery('<div/>', {
                     'class': 'label-designer-field-label',
-                }).text(item[1]).appendTo(row);
+                }).text(widget_gettext(item[1])).appendTo(row);
                 var input;
                 if (item[0] == 'barcode_name') {
                     input = jQuery('<select/>', {'class': 'form-control input-sm'})
                         .append(SUPPORTED_BARCODES.map(item =>
-                            jQuery('<option/>', {'value': item[0]}).text(item[1])))
+                            jQuery('<option/>', {'value': item[0]}).text(widget_gettext(item[1]))))
                         .val(normalize_barcode_name(element.barcode_name))
                         .appendTo(row);
                 } else if (item[0] == 'image_fit') {
@@ -620,7 +689,7 @@
                             ['cover', 'Cover'],
                             ['fill', 'Fill'],
                         ].map(item =>
-                            jQuery('<option/>', {'value': item[0]}).text(item[1])))
+                            jQuery('<option/>', {'value': item[0]}).text(widget_gettext(item[1]))))
                         .val(element.image_fit || 'contain')
                         .appendTo(row);
                 } else if (item[0] == 'text_align') {
@@ -630,7 +699,7 @@
                             ['center', 'Center'],
                             ['right', 'Right'],
                         ].map(item =>
-                            jQuery('<option/>', {'value': item[0]}).text(item[1])))
+                            jQuery('<option/>', {'value': item[0]}).text(widget_gettext(item[1]))))
                         .val(element.text_align || 'left')
                         .appendTo(row);
                 } else if (item[0] == 'vertical_align') {
@@ -640,13 +709,13 @@
                             ['center', 'Center'],
                             ['bottom', 'Bottom'],
                         ].map(item =>
-                            jQuery('<option/>', {'value': item[0]}).text(item[1])))
+                            jQuery('<option/>', {'value': item[0]}).text(widget_gettext(item[1]))))
                         .val(element.vertical_align || 'top')
                         .appendTo(row);
                 } else if (item[0] == 'rotation') {
                     input = jQuery('<select/>', {'class': 'form-control input-sm'})
                         .append(SUPPORTED_ROTATIONS.map(item =>
-                            jQuery('<option/>', {'value': item[0]}).text(item[1])))
+                            jQuery('<option/>', {'value': item[0]}).text(widget_gettext(item[1]))))
                         .val(normalize_rotation(element.rotation))
                         .appendTo(row);
                 } else if (item[0] == 'show_border') {
@@ -688,7 +757,7 @@
                             jQuery('<div/>', {
                                 'class': 'label-designer-help',
                                 'html': [
-                                    '<strong>Imatge des del registre</strong>: ',
+                                    '<strong>' + widget_gettext('Image from record') + '</strong>: ',
                                     '`{o.product.label_logo | image}`.',
                                 ].join(''),
                             }).appendTo(row);
@@ -700,18 +769,21 @@
                             var custom_expressions = [];
                             var to_friendly = value => {
                                 custom_expressions = [];
-                                catalog.forEach(data => {
-                                    [data.expression].concat(data.aliases || []).forEach(expression => {
-                                        value = value.split(expression).join('[' + data.label + ']');
+                                // Match complete combinations before their individual parts.
+                                catalog.flatMap(data =>
+                                    [data.expression].concat(data.aliases || []).map(
+                                        expression => ({expression: expression, label: data.label})))
+                                    .sort((a, b) => b.expression.length - a.expression.length)
+                                    .forEach(data => {
+                                        value = value.split(data.expression).join('[' + data.label + ']');
                                     });
-                                });
                                 return value.replace(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}|\{[^{}]*\}/g, expression => {
                                     var data = label_expression_data(expression, catalog);
                                     if (data) {
                                         return '[' + data.label + ']';
                                     }
                                     custom_expressions.push(expression);
-                                    return '[Expressió personalitzada ' + custom_expressions.length + ']';
+                                    return '[' + widget_gettext('Custom expression') + ' ' + custom_expressions.length + ']';
                                 });
                             };
                             var to_expression = value => {
@@ -720,20 +792,20 @@
                                         data.expression);
                                 });
                                 custom_expressions.forEach((expression, index) => {
-                                    value = value.split('[Expressió personalitzada ' + (index + 1) + ']')
+                                    value = value.split('[' + widget_gettext('Custom expression') + ' ' + (index + 1) + ']')
                                         .join(expression);
                                 });
                                 return value;
                             };
+                            var controls = jQuery('<div/>', {
+                                'class': 'label-designer-toolbar',
+                            }).insertBefore(input);
                             if (catalog.length) {
-                                var controls = jQuery('<div/>', {
-                                    'class': 'label-designer-toolbar',
-                                }).insertBefore(input);
                                 var picker = jQuery('<select/>', {
                                     'class': 'form-control input-sm',
-                                    'aria-label': 'Dada de l’etiqueta',
+                                    'aria-label': widget_gettext("Label data"),
                                 }).appendTo(controls);
-                                jQuery('<option/>', {value: '', text: 'Escull una dada…'})
+                                jQuery('<option/>', {value: '', text: widget_gettext("Choose data…")})
                                     .appendTo(picker);
                                 catalog.forEach((data, index) => {
                                     jQuery('<option/>', {value: index, text: data.label})
@@ -747,7 +819,7 @@
                                 var insert_button = jQuery('<button/>', {
                                     type: 'button',
                                     'class': 'btn btn-default btn-sm',
-                                    text: 'Insereix dada',
+                                    text: widget_gettext("Insert data"),
                                 }).appendTo(controls).on('click', () => {
                                     if (this.readonly || picker.val() === '') {
                                         return;
@@ -761,8 +833,8 @@
                                 jQuery('<button/>', {
                                     type: 'button',
                                     'class': 'btn btn-default btn-sm',
-                                    text: 'Substitueix contingut',
-                                    title: 'Substitueix tot el contingut per la dada seleccionada',
+                                    text: widget_gettext("Replace content"),
+                                    title: widget_gettext("Replace all content with the selected data"),
                                 }).appendTo(controls).on('click', () => {
                                     selection = [0, input.val().length];
                                     insert_button.trigger('click');
@@ -770,7 +842,7 @@
                                 var mode_label = jQuery('<label/>').appendTo(controls);
                                 var mode = jQuery('<input/>', {type: 'checkbox'})
                                     .appendTo(mode_label);
-                                mode_label.append(document.createTextNode(' Expressions avançades'));
+                                mode_label.append(document.createTextNode(' ' + widget_gettext('Advanced expressions')));
                                 var friendly = to_friendly(input.val());
                                 mode.prop('checked', advanced);
                                 input.val(advanced ? input.val() : friendly);
@@ -786,7 +858,7 @@
                                 input.data('label-expression', () => advanced ?
                                     input.val() : to_expression(input.val()));
                                 jQuery('<small/>').text(
-                                    'Insereix una dada al cursor o substitueix tot el contingut. Les expressions personalitzades es conserven; activa el mode avançat per editar-les.')
+                                    widget_gettext("Insert data at the cursor or replace all content. Custom expressions are preserved; enable advanced mode to edit them."))
                                     .insertAfter(input);
                                 var readable = jQuery('<div/>', {
                                     'class': 'label-designer-help',
@@ -801,34 +873,88 @@
                                         parts.some(expression =>
                                             label_expression_data(expression, catalog) === data))
                                         .map(data => data.label);
-                                    readable.text(names.length ? 'Dades utilitzades: ' + names.join(' · ') :
-                                        'Sense dades del catàleg. Pots inserir-ne una o substituir el contingut.');
+                                    readable.text(names.length ? widget_gettext("Data used: ") + names.join(' · ') :
+                                        widget_gettext("No catalog data. You can insert data or replace the content."));
                                 };
                                 show_data_names();
                                 input.data('label-data-names', show_data_names);
                             }
+                            jQuery('<button/>', {
+                                type: 'button',
+                                'class': 'btn btn-default btn-sm',
+                                text: widget_gettext("Save as expression"),
+                                title: widget_gettext("Save all content as a reusable expression"),
+                            }).appendTo(controls).on('click', () => {
+                                var source_model = this._record_field_value(
+                                    'source_model', this.design.source_model_id);
+                                var access = Sao.common.MODELACCESS.get('label.expression');
+                                if (this.readonly || !source_model || !access.create) {
+                                    return;
+                                }
+                                input.trigger('change');
+                                var expression = element.value_template || '';
+                                if (!expression.trim()) {
+                                    return;
+                                }
+                                var screen = new Sao.Screen('label.expression', {
+                                    mode: ['form'],
+                                    context: this.record.get_context(),
+                                });
+                                screen.switch_view().done(() => {
+                                    new Sao.Window.Form(screen, saved => {
+                                        if (!saved) {
+                                            return;
+                                        }
+                                        var record = screen.current_record;
+                                        if (record.field_get('active') &&
+                                                record.field_get('source_model') == source_model) {
+                                            var data = {
+                                                label: record.field_get('name'),
+                                                expression: record.field_get('expression'),
+                                                aliases: (record.field_get('aliases') || '')
+                                                    .split('\n').map(alias => alias.trim()).filter(Boolean),
+                                            };
+                                            if (data.expression == expression &&
+                                                    element.preview_value !== undefined) {
+                                                data.preview_value = element.preview_value;
+                                            }
+                                            catalog.push(data);
+                                            this.design.available_data = catalog;
+                                            this._render_inspector();
+                                        }
+                                    }, {
+                                        new_: true,
+                                        save_current: true,
+                                        title: widget_gettext("Save as expression"),
+                                        defaults: {
+                                            source_model: source_model,
+                                            expression: expression,
+                                        },
+                                    });
+                                });
+                            });
                             var expression_help = jQuery('<div/>', {
                                 'class': 'label-designer-help',
                                 'html': [
                                     '<strong>Markdown</strong>: ',
-                                    '`# Títol`, `## Subtítol`, `**negreta**`, `*cursiva*`, ',
-                                    '`- llista`, `` `codi` ``, salts de línia i paràgrafs.',
+                                    widget_gettext("`# Title`, `## Subtitle`, `**bold**`, `*italic*`, "),
+                                    widget_gettext("`- list`, `` `code` ``, line breaks and paragraphs."),
                                     '<br/>',
-                                    '<strong>Dades del registre</strong>: ',
+                                    '<strong>' + widget_gettext('Record data') + '</strong>: ',
                                     '`{o.product.render.rec_name}`, `{o.render.number}`, ',
                                     '`{o.party.render.name}`.',
                                     '<br/>',
-                                    '<strong>Imatges</strong>: ',
+                                    '<strong>' + widget_gettext('Images') + '</strong>: ',
                                     '`{o.product.label_logo | image}`.',
                                     '<br/>',
-                                    '<strong>Condicionals</strong>: ',
+                                    '<strong>' + widget_gettext('Conditionals') + '</strong>: ',
                                     '`{% if o.lot %}Lot: {o.lot.render.number}{% endif %}`.',
                                     '<br/>',
-                                    '<strong>Format GS1</strong>: ',
+                                    '<strong>' + widget_gettext('GS1 format') + '</strong>: ',
                                     '`{o.lot.render.expiration_date | GS1}` ',
-                                    'per dates `YYMMDD`.',
+                                    widget_gettext("for dates `YYMMDD`."),
                                     '<br/>',
-                                    '<strong>Data/hora impressió</strong>: ',
+                                    '<strong>' + widget_gettext('Print date/time') + '</strong>: ',
                                     '`{today}`, `{time}`, `{utc_time}`.',
                                 ].join(''),
                             }).appendTo(row);
@@ -1168,7 +1294,7 @@
                 width: type == 'qrcode' ? 20 : 30,
                 height: type == 'line' ? 2 :
                     (type == 'barcode' ? 16 : (type == 'image' ? 20 : 8)),
-                value_template: type == 'text' ? 'Text' :
+                value_template: type == 'text' ? widget_gettext('Text') :
                     (type == 'barcode' ? '{o.render.rec_name}' :
                     (type == 'qrcode' ? '{o.render.rec_name}' : '')),
                 image_fit: 'contain',
