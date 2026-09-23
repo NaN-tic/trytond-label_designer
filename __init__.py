@@ -11,6 +11,7 @@ importlib.import_module('.frontend', __name__)
 
 def register():
     Pool.register(
+        label.LabelExpression,
         label.LabelTemplate,
         label.LabelTemplateElement,
         module='label_designer', type_='model')

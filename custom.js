@@ -32,6 +32,16 @@
             .replace(/'/g, '&#39;');
     }
 
+    function label_expression_data(expression, catalog) {
+        // Ignore layout whitespace, but preserve spaces inside string literals.
+        var normalize = value => value.replace(
+            /'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|\s+/g,
+            token => /^\s/.test(token) ? ' ' : token).trim();
+        var normalized = normalize(expression);
+        return catalog.find(data => [data.expression].concat(data.aliases || [])
+            .some(candidate => normalize(candidate) == normalized));
+    }
+
     function normalize_rotation(value) {
         if (SUPPORTED_ROTATIONS.some(item => item[0] == value)) {
             return value;
@@ -299,8 +309,19 @@
             return this._normalize_element(copy, sequence);
         },
         _element_display_value: function(element, fallback) {
-            if (element.preview_value) {
+            if (element.preview_value !== undefined) {
                 return element.preview_value;
+            }
+            var value = element.value_template || '';
+            var replaced = false;
+            (this.design.available_data || []).forEach(data => {
+                if (data.preview_value !== undefined && value.includes(data.expression)) {
+                    value = value.split(data.expression).join(data.preview_value);
+                    replaced = true;
+                }
+            });
+            if (replaced && !/\{/.test(value)) {
+                return value;
             }
             return element.sample_value || element.value_template || fallback || '';
         },
@@ -511,7 +532,7 @@
                 ['show_border', 'Show Border'],
                 ['border_color', 'Border Color'],
                 ['border_width', 'Border Width'],
-                ['value_template', 'Display Value'],
+                ['value_template', 'Contingut'],
                 ['sample_value', 'Sample'],
                 ['image_source', 'Image Source'],
                 ['image_fit', 'Image Fit'],
@@ -674,7 +695,119 @@
                         }
                         if (item[0] == 'value_template') {
                             input.addClass('label-designer-value-template');
-                            jQuery('<div/>', {
+                            var catalog = this.design.available_data || [];
+                            var advanced = Boolean(this.value_template_advanced);
+                            var custom_expressions = [];
+                            var to_friendly = value => {
+                                custom_expressions = [];
+                                catalog.forEach(data => {
+                                    [data.expression].concat(data.aliases || []).forEach(expression => {
+                                        value = value.split(expression).join('[' + data.label + ']');
+                                    });
+                                });
+                                return value.replace(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}|\{[^{}]*\}/g, expression => {
+                                    var data = label_expression_data(expression, catalog);
+                                    if (data) {
+                                        return '[' + data.label + ']';
+                                    }
+                                    custom_expressions.push(expression);
+                                    return '[Expressió personalitzada ' + custom_expressions.length + ']';
+                                });
+                            };
+                            var to_expression = value => {
+                                catalog.forEach(data => {
+                                    value = value.split('[' + data.label + ']').join(
+                                        data.expression);
+                                });
+                                custom_expressions.forEach((expression, index) => {
+                                    value = value.split('[Expressió personalitzada ' + (index + 1) + ']')
+                                        .join(expression);
+                                });
+                                return value;
+                            };
+                            if (catalog.length) {
+                                var controls = jQuery('<div/>', {
+                                    'class': 'label-designer-toolbar',
+                                }).insertBefore(input);
+                                var picker = jQuery('<select/>', {
+                                    'class': 'form-control input-sm',
+                                    'aria-label': 'Dada de l’etiqueta',
+                                }).appendTo(controls);
+                                jQuery('<option/>', {value: '', text: 'Escull una dada…'})
+                                    .appendTo(picker);
+                                catalog.forEach((data, index) => {
+                                    jQuery('<option/>', {value: index, text: data.label})
+                                        .appendTo(picker);
+                                });
+                                // Preserve the selection when the picker takes focus.
+                                var selection = [input.val().length, input.val().length];
+                                input.on('select keyup click blur', () => {
+                                    selection = [input[0].selectionStart, input[0].selectionEnd];
+                                });
+                                var insert_button = jQuery('<button/>', {
+                                    type: 'button',
+                                    'class': 'btn btn-default btn-sm',
+                                    text: 'Insereix dada',
+                                }).appendTo(controls).on('click', () => {
+                                    if (this.readonly || picker.val() === '') {
+                                        return;
+                                    }
+                                    var data = catalog[Number(picker.val())];
+                                    var text = advanced ? data.expression : '[' + data.label + ']';
+                                    input[0].setRangeText(text, selection[0], selection[1], 'end');
+                                    selection = [input[0].selectionStart, input[0].selectionEnd];
+                                    input.trigger('input').trigger('change').focus();
+                                });
+                                jQuery('<button/>', {
+                                    type: 'button',
+                                    'class': 'btn btn-default btn-sm',
+                                    text: 'Substitueix contingut',
+                                    title: 'Substitueix tot el contingut per la dada seleccionada',
+                                }).appendTo(controls).on('click', () => {
+                                    selection = [0, input.val().length];
+                                    insert_button.trigger('click');
+                                });
+                                var mode_label = jQuery('<label/>').appendTo(controls);
+                                var mode = jQuery('<input/>', {type: 'checkbox'})
+                                    .appendTo(mode_label);
+                                mode_label.append(document.createTextNode(' Expressions avançades'));
+                                var friendly = to_friendly(input.val());
+                                mode.prop('checked', advanced);
+                                input.val(advanced ? input.val() : friendly);
+                                selection = [input.val().length, input.val().length];
+                                mode.on('change', () => {
+                                    advanced = mode.prop('checked');
+                                    this.value_template_advanced = advanced;
+                                    input.val(advanced ? element.value_template :
+                                        to_friendly(element.value_template || ''));
+                                    original_display_value = input.val();
+                                    selection = [input.val().length, input.val().length];
+                                });
+                                input.data('label-expression', () => advanced ?
+                                    input.val() : to_expression(input.val()));
+                                jQuery('<small/>').text(
+                                    'Insereix una dada al cursor o substitueix tot el contingut. Les expressions personalitzades es conserven; activa el mode avançat per editar-les.')
+                                    .insertAfter(input);
+                                var readable = jQuery('<div/>', {
+                                    'class': 'label-designer-help',
+                                    'aria-live': 'polite',
+                                }).insertAfter(input);
+                                var show_data_names = () => {
+                                    var value = element.value_template || '';
+                                    var parts = value.match(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}|\{[^{}]*\}/g) || [];
+                                    var names = catalog.filter(data =>
+                                        [data.expression].concat(data.aliases || []).some(
+                                            expression => value.includes(expression)) ||
+                                        parts.some(expression =>
+                                            label_expression_data(expression, catalog) === data))
+                                        .map(data => data.label);
+                                    readable.text(names.length ? 'Dades utilitzades: ' + names.join(' · ') :
+                                        'Sense dades del catàleg. Pots inserir-ne una o substituir el contingut.');
+                                };
+                                show_data_names();
+                                input.data('label-data-names', show_data_names);
+                            }
+                            var expression_help = jQuery('<div/>', {
                                 'class': 'label-designer-help',
                                 'html': [
                                     '<strong>Markdown</strong>: ',
@@ -699,6 +832,10 @@
                                     '`{today}`, `{time}`, `{utc_time}`.',
                                 ].join(''),
                             }).appendTo(row);
+                            if (catalog.length) {
+                                expression_help.toggle(advanced);
+                                mode.on('change', () => expression_help.toggle(advanced));
+                            }
                         }
                     } else {
                         input = jQuery('<input/>', {
@@ -713,6 +850,7 @@
                         }).appendTo(row);
                     }
                 }
+                var original_display_value = input.val();
                 var update_value = (persist=false) => {
                     if (item[0] == 'show_border') {
                         element.show_border = input.is(':checked');
@@ -726,13 +864,22 @@
                         element.border_color = input.val() || '#111111';
                         element.show_border = true;
                         element.border_width = Number(element.border_width || 0.5) || 0.5;
-                    } else {
+                    } else if (item[0] != 'value_template' || input.val() != original_display_value) {
                         element[item[0]] = ['x', 'y', 'width', 'height', 'font_size', 'padding_x', 'padding_y',
                             'border_width',
                             'barcode_module_width', 'barcode_module_height',
                             'barcode_quiet_zone', 'barcode_font_size',
                             'barcode_text_distance'].includes(item[0]) ?
-                            Number(input.val() || 0) : input.val();
+                                Number(input.val() || 0) : input.val();
+                        if (item[0] == 'value_template' && input.data('label-expression')) {
+                            element.value_template = input.data('label-expression')();
+                            delete element.preview_value;
+                            delete element.preview_image;
+                        }
+                        original_display_value = input.val();
+                        if (input.data('label-data-names')) {
+                            input.data('label-data-names')();
+                        }
                     }
                     if (persist) {
                         this._touch();
@@ -747,6 +894,7 @@
                     input.on('change blur', () => update_value(true));
                 }
             });
+            this.inspector.find('input,select,textarea,button').prop('disabled', this.readonly);
         },
         _rotation_css: function(element) {
             var rotation = normalize_rotation(element.rotation);
@@ -1089,7 +1237,7 @@
             Sao.View.Form.LabelDesigner._super.set_readonly.call(this, readonly);
             this.el.toggleClass('readonly', readonly);
             this.toolbar.find('button').prop('disabled', readonly);
-            this.inspector.find('input,select,textarea').prop('disabled', readonly);
+            this.inspector.find('input,select,textarea,button').prop('disabled', readonly);
         },
         focus: function() {
             this.canvas.focus();

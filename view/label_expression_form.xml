@@ -1,0 +1,14 @@
+<form>
+    <label name="name"/>
+    <field name="name"/>
+    <label name="active"/>
+    <field name="active"/>
+    <label name="source_model"/>
+    <field name="source_model"/>
+    <label name="sequence"/>
+    <field name="sequence"/>
+    <label name="expression"/>
+    <field name="expression" colspan="3"/>
+    <label name="aliases"/>
+    <field name="aliases" colspan="3"/>
+</form>

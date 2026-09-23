@@ -1,6 +1,40 @@
 <?xml version="1.0"?>
 <tryton>
     <data>
+        <record model="ir.message" id="msg_expression_name_model_unique">
+            <field name="text">Expression names must be unique for each source model.</field>
+        </record>
+        <record model="ir.ui.view" id="label_expression_view_list">
+            <field name="model">label.expression</field>
+            <field name="type">tree</field>
+            <field name="name">label_expression_list</field>
+        </record>
+        <record model="ir.ui.view" id="label_expression_view_form">
+            <field name="model">label.expression</field>
+            <field name="type">form</field>
+            <field name="name">label_expression_form</field>
+        </record>
+        <record model="ir.action.act_window" id="act_label_expression">
+            <field name="name">Label Expressions</field>
+            <field name="res_model">label.expression</field>
+        </record>
+        <record model="ir.action.act_window.view" id="act_label_expression_view_list">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="label_expression_view_list"/>
+            <field name="act_window" ref="act_label_expression"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_label_expression_view_form">
+            <field name="sequence" eval="20"/>
+            <field name="view" ref="label_expression_view_form"/>
+            <field name="act_window" ref="act_label_expression"/>
+        </record>
+        <record model="ir.model.access" id="access_label_expression">
+            <field name="model">label.expression</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
         <menuitem parent="ir.menu_administration" sequence="130"
             name="Label Designer" id="menu_label_designer"/>
 
@@ -63,6 +97,8 @@
         </record>
         <menuitem parent="menu_label_designer" sequence="10"
             action="act_label_template" id="menu_label_template"/>
+        <menuitem parent="menu_label_designer" sequence="30"
+            action="act_label_expression" id="menu_label_expression"/>
 
         <record model="ir.model.access" id="access_label_template">
             <field name="model">label.template</field>
