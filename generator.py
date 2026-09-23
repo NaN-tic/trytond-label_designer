@@ -10,6 +10,8 @@ from html import escape
 import jinja2
 import weasyprint
 
+from trytond.tools import timezone
+
 try:
     import qrcode as pyqrcode
 except ImportError:  # pragma: no cover
@@ -235,6 +237,12 @@ def render_value_template(value_template, record=None, fallback=''):
     template = _as_template_string(value_template)
     if not template:
         return fallback
+    company = getattr(record, 'company', None)
+    company_timezone = getattr(company, 'timezone', None)
+    utc_now = datetime.now(timezone.UTC)
+    local_now = utc_now.astimezone(
+        timezone.get_tzinfo(company_timezone) if company_timezone
+        else timezone.SERVER)
     prefix = '{% set o = record %}'
     render_records = []
     if record and hasattr(record, '_fields'):
@@ -245,7 +253,10 @@ def render_value_template(value_template, record=None, fallback=''):
         records = [render_record] if render_record else []
         try:
             value = _render_jinja_template(
-                prefix + template, record=render_record, records=records)
+                prefix + template, record=render_record, records=records,
+                today=local_now.date().isoformat(),
+                time=local_now.strftime('%H:%M:%S'),
+                utc_time=utc_now.strftime('%H:%M:%S'))
         except Exception:
             value = _render_simple_brace_expressions(
                 value_template, render_record)
