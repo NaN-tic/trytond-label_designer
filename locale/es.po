@@ -304,3 +304,47 @@ msgstr "Elementos"
 msgctxt "view:label.template:"
 msgid "Notes"
 msgstr "Notas"
+
+msgctxt "model:label.expression,string:"
+msgid "Label Expression"
+msgstr "Expresión de etiqueta"
+
+msgctxt "model:ir.action,name:act_label_expression"
+msgid "Label Expressions"
+msgstr "Expresiones de etiqueta"
+
+msgctxt "model:ir.ui.menu,name:menu_label_expression"
+msgid "Label Expressions"
+msgstr "Expresiones de etiqueta"
+
+msgctxt "field:label.expression,name:"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "field:label.expression,source_model:"
+msgid "Source Model"
+msgstr "Modelo de origen"
+
+msgctxt "field:label.expression,expression:"
+msgid "Expression"
+msgstr "Expresión"
+
+msgctxt "field:label.expression,aliases:"
+msgid "Aliases"
+msgstr "Alias"
+
+msgctxt "field:label.expression,sequence:"
+msgid "Sequence"
+msgstr "Secuencia"
+
+msgctxt "field:label.expression,active:"
+msgid "Active"
+msgstr "Activo"
+
+msgctxt "help:label.expression,aliases:"
+msgid "Equivalent expressions recognized by the designer, one per line."
+msgstr "Expresiones equivalentes reconocidas por el diseñador, una por línea."
+
+msgctxt "model:ir.message,text:msg_expression_name_model_unique"
+msgid "Expression names must be unique for each source model."
+msgstr "Los nombres de las expresiones deben ser únicos para cada modelo de origen."

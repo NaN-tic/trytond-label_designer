@@ -2,7 +2,10 @@
 import json
 
 from trytond.exceptions import UserError
-from trytond.model import Model, ModelSQL, ModelView, fields, sequence_ordered
+from trytond.model import (
+    DeactivableMixin, Model, ModelSQL, ModelView, Unique, fields,
+    sequence_ordered,
+    )
 from trytond.report import Report
 from trytond.pool import Pool
 from trytond.pyson import Eval
@@ -59,6 +62,26 @@ DESIGN_DEPENDS = [
     'name', 'code', 'source_model', 'action_report', 'width', 'height', 'unit',
     'grid_size', 'background_color', 'preview_record', 'elements',
     ]
+
+
+class LabelExpression(DeactivableMixin, sequence_ordered(), ModelSQL, ModelView):
+    'Label Expression'
+    __name__ = 'label.expression'
+
+    name = fields.Char('Name', required=True)
+    source_model = fields.Many2One('ir.model', 'Source Model', required=True)
+    expression = fields.Text('Expression', required=True)
+    aliases = fields.Text('Aliases',
+        help='Equivalent expressions recognized by the designer, one per line.')
+
+    @classmethod
+    def __setup__(cls):
+        super().__setup__()
+        table = cls.__table__()
+        cls._sql_constraints += [
+            ('name_model_unique', Unique(table, table.source_model, table.name),
+                'label_designer.msg_expression_name_model_unique'),
+            ]
 
 
 class LabelTemplate(ModelSQL, ModelView):
@@ -190,7 +213,12 @@ class LabelTemplate(ModelSQL, ModelView):
         record = _resolve_reference_record(
             self.preview_record,
             self.source_model.name if self.source_model else None)
-        return designer_preview_payload(self._design_payload(), record)
+        design = self._design_payload()
+        if record:
+            for data in design['available_data']:
+                data['preview_value'] = render_value_template(
+                    data['expression'], record)
+        return designer_preview_payload(design, record)
 
     @fields.depends(*DESIGN_DEPENDS)
     def get_designer_schema(self, name):
@@ -213,6 +241,7 @@ class LabelTemplate(ModelSQL, ModelView):
 
     def _design_payload(self):
         return {
+            'available_data': self.get_label_data_catalog(),
             'name': self.name,
             'code': self.code,
             'source_model': (
@@ -233,6 +262,22 @@ class LabelTemplate(ModelSQL, ModelView):
                 str(self.preview_record) if self.preview_record else None),
             'elements': [element.as_payload() for element in self.elements],
         }
+
+    def get_label_data_catalog(self):
+        """Named expressions offered by the designer's data picker."""
+        if not self.source_model:
+            return []
+        Expression = Pool().get('label.expression')
+        return [{
+                'label': expression.name,
+                'expression': expression.expression,
+                'aliases': [alias.strip()
+                    for alias in (expression.aliases or '').splitlines()
+                    if alias.strip()],
+                } for expression in Expression.search([
+                    ('source_model', '=', self.source_model.id),
+                    ('active', '=', True),
+                    ])]
 
     @classmethod
     @ModelView.button_action('label_designer.report_label_template_pdf')

@@ -1,0 +1,6 @@
+<tree sequence="sequence">
+    <field name="name"/>
+    <field name="source_model"/>
+    <field name="expression"/>
+    <field name="active"/>
+</tree>
