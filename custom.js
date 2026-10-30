@@ -257,9 +257,28 @@
         },
         display: function() {
             Sao.View.Form.LabelDesigner._super.display.call(this);
+            if (this.dragging) {
+                return;
+            }
+            var value = this.record ?
+                this.record.field_get_client(this.field_name) || '' : '';
+            var geometry = JSON.stringify([
+                'width', 'height', 'unit', 'grid_size', 'background_color',
+            ].map(name => this._record_field_value(name, null)));
+            var width = this.canvas_wrap.width();
+            if (this._display_record === this.record &&
+                    this._display_value === value &&
+                    this._display_geometry === geometry &&
+                    this._display_width === width) {
+                return;
+            }
             this.design = this._load_design();
             this.input.val(this.get_value());
             this.render();
+            this._display_record = this.record;
+            this._display_value = value;
+            this._display_geometry = geometry;
+            this._display_width = width;
         },
         _load_design: function() {
             var value = '';
@@ -1105,8 +1124,25 @@
             this._bind_pointer_events();
         },
         _bind_pointer_events: function() {
-            jQuery(document).on('mousemove.labelDesigner', this._on_drag.bind(this));
+            jQuery(document).off('.labelDesigner');
+            jQuery(document).on('mousemove.labelDesigner', event => {
+                if (event.buttons === 0) {
+                    this._stop_drag();
+                    return;
+                }
+                this._drag_event = event;
+                if (this._drag_frame == null) {
+                    this._drag_frame = window.requestAnimationFrame(() => {
+                        this._drag_frame = null;
+                        var latest = this._drag_event;
+                        this._drag_event = null;
+                        this._on_drag(latest);
+                    });
+                }
+            });
             jQuery(document).on('mouseup.labelDesigner', this._stop_drag.bind(this));
+            jQuery(window).off('blur.labelDesigner')
+                .on('blur.labelDesigner', this._stop_drag.bind(this));
         },
         _snap_step: function(fine=false) {
             var grid = Number(this.design.grid_size || 1);
@@ -1191,7 +1227,8 @@
             } else {
                 this._resize_element(element, dx, dy, fine);
             }
-            this._touch({inspector: true});
+            // Keep pointer movement local; update the form once on release.
+            this._render_canvas();
         },
         _resize_element: function(element, dx, dy, fine) {
             var handle = this.dragging.handle;
@@ -1257,9 +1294,18 @@
             element.font_size = Math.max(1, Math.round(fontSize / step) * step);
         },
         _stop_drag: function() {
+            if (this._drag_frame != null) {
+                window.cancelAnimationFrame(this._drag_frame);
+                this._drag_frame = null;
+            }
+            if (this._drag_event && this.dragging) {
+                this._on_drag(this._drag_event);
+            }
+            this._drag_event = null;
             this.dragging = null;
             this.guides = [];
             jQuery(document).off('.labelDesigner');
+            jQuery(window).off('.labelDesigner');
             this.render();
             this._save_design();
             this.focus_out();
