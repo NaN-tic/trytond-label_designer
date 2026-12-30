@@ -348,3 +348,160 @@ msgstr "Expressions equivalents reconegudes pel dissenyador, una per línia."
 msgctxt "model:ir.message,text:msg_expression_name_model_unique"
 msgid "Expression names must be unique for each source model."
 msgstr "Els noms de les expressions han de ser únics per a cada model d’origen."
+
+msgctxt "field:label.template,copies:"
+msgid "Copies"
+msgstr "Còpies"
+
+msgctxt "field:label.template.element,image_fit:"
+msgid "Image Fit"
+msgstr "Ajust de la imatge"
+
+msgctxt "field:label.template.element,image_source:"
+msgid "Image Source"
+msgstr "Origen de la imatge"
+
+msgctxt "help:label.template,copies:"
+msgid "Number of identical copies to print per label unit"
+msgstr "Nombre de còpies idèntiques per imprimir per cada etiqueta"
+
+msgctxt "help:label.template.element,image_source:"
+msgid "URL, data URI or expression. Example: {o.product.label_logo | image}"
+msgstr ""
+"URL, URI de dades o expressió. Exemple: {o.product.label_logo | image}"
+
+msgctxt "model:ir.action,name:act_label_template"
+msgid "Label Templates"
+msgstr "Plantilles d'etiqueta"
+
+msgctxt "model:ir.action,name:report_label_template_pdf"
+msgid "Print Label PDF"
+msgstr "Imprimeix l'etiqueta en PDF"
+
+msgctxt "model:ir.action,name:report_production_label"
+msgid "Print Label"
+msgstr "Imprimeix l'etiqueta"
+
+msgctxt "model:label.template,string:"
+msgid "Label Template"
+msgstr "Plantilla d'etiqueta"
+
+msgctxt "model:label.template.element,string:"
+msgid "Label Template Element"
+msgstr "Element de plantilla d'etiqueta"
+
+msgctxt "selection:label.template,unit:"
+msgid "cm"
+msgstr "cm"
+
+msgctxt "selection:label.template,unit:"
+msgid "in"
+msgstr "in"
+
+msgctxt "selection:label.template,unit:"
+msgid "mm"
+msgstr "mm"
+
+msgctxt "selection:label.template,unit:"
+msgid "px"
+msgstr "px"
+
+msgctxt "selection:label.template.element,barcode_name:"
+msgid "EAN-13"
+msgstr "EAN-13"
+
+msgctxt "selection:label.template.element,barcode_name:"
+msgid "EAN-14"
+msgstr "EAN-14"
+
+msgctxt "selection:label.template.element,barcode_name:"
+msgid "GS1-128"
+msgstr "GS1-128"
+
+msgctxt "selection:label.template.element,image_fit:"
+msgid "Contain"
+msgstr "Ajusta"
+
+msgctxt "selection:label.template.element,image_fit:"
+msgid "Cover"
+msgstr "Cobreix"
+
+msgctxt "selection:label.template.element,image_fit:"
+msgid "Fill"
+msgstr "Omple"
+
+msgctxt "selection:label.template.element,qr_error_correction:"
+msgid "H"
+msgstr "H"
+
+msgctxt "selection:label.template.element,qr_error_correction:"
+msgid "L"
+msgstr "L"
+
+msgctxt "selection:label.template.element,qr_error_correction:"
+msgid "M"
+msgstr "M"
+
+msgctxt "selection:label.template.element,qr_error_correction:"
+msgid "Q"
+msgstr "Q"
+
+msgctxt "selection:label.template.element,rotation:"
+msgid "180°"
+msgstr "180°"
+
+msgctxt "selection:label.template.element,rotation:"
+msgid "270°"
+msgstr "270°"
+
+msgctxt "selection:label.template.element,rotation:"
+msgid "90°"
+msgstr "90°"
+
+msgctxt "selection:label.template.element,rotation:"
+msgid "None"
+msgstr "Cap"
+
+msgctxt "selection:label.template.element,text_align:"
+msgid "Center"
+msgstr "Centre"
+
+msgctxt "selection:label.template.element,text_align:"
+msgid "Left"
+msgstr "Esquerra"
+
+msgctxt "selection:label.template.element,text_align:"
+msgid "Right"
+msgstr "Dreta"
+
+msgctxt "selection:label.template.element,type:"
+msgid "Barcode"
+msgstr "Codi de barres"
+
+msgctxt "selection:label.template.element,type:"
+msgid "Image"
+msgstr "Imatge"
+
+msgctxt "selection:label.template.element,type:"
+msgid "Line"
+msgstr "Línia"
+
+msgctxt "selection:label.template.element,type:"
+msgid "QR Code"
+msgstr "Codi QR"
+
+msgctxt "selection:label.template.element,type:"
+msgid "Text"
+msgstr "Text"
+
+msgctxt "selection:label.template.element,vertical_align:"
+msgid "Bottom"
+msgstr "Part inferior"
+
+msgctxt "selection:label.template.element,vertical_align:"
+msgid "Center"
+msgstr "Centre"
+
+msgctxt "selection:label.template.element,vertical_align:"
+msgid "Top"
+msgstr "Part superior"
